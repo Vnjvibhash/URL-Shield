@@ -31,13 +31,14 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
 
       - name: Create release store file
-        if: ${{ secrets.RELEASE_STORE_FILE != '' }}
-        run: |
-          RELEASE_STORE_FILE=$(readlink -f release_store_file)
-          echo -n "$RELEASE_STORE_FILE_ENCRYPTED" | base64 --decode > $RELEASE_STORE_FILE
-          echo "RELEASE_STORE_FILE=$RELEASE_STORE_FILE" >> "$GITHUB_ENV"
         env:
           RELEASE_STORE_FILE_ENCRYPTED: ${{ secrets.RELEASE_STORE_FILE }}
+        run: |
+          if [ -n "$RELEASE_STORE_FILE_ENCRYPTED" ]; then
+            RELEASE_STORE_FILE=$(readlink -f release_store_file)
+            echo -n "$RELEASE_STORE_FILE_ENCRYPTED" | base64 --decode > "$RELEASE_STORE_FILE"
+            echo "RELEASE_STORE_FILE=$RELEASE_STORE_FILE" >> "$GITHUB_ENV"
+          fi
 
       - name: Build & assemble
         run: ./gradlew build assembleRelease

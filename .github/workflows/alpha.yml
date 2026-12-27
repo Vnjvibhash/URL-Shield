@@ -31,7 +31,14 @@ jobs:
         run: ./gradlew build assemble${{ env.VARIANT }}
 
       - name: Zip ${{ env.VARIANT }} apk as ${{ env.ZIP }}
-        run: zip -j -P ${{ secrets.ALPHA_PASS }} ${{ env.ZIP }} app/build/outputs/apk/${{ env.VARIANT }}/*.apk
+        env:
+          ALPHA_PASS: ${{ secrets.ALPHA_PASS }}
+        run: |
+          if [ -n "$ALPHA_PASS" ]; then
+            zip -j -P "$ALPHA_PASS" ${{ env.ZIP }} app/build/outputs/apk/${{ env.VARIANT }}/*.apk
+          else
+            zip -j ${{ env.ZIP }} app/build/outputs/apk/${{ env.VARIANT }}/*.apk
+          fi
 
       - name: Update ${{ env.TAG }} tag to current commit
         run: |
