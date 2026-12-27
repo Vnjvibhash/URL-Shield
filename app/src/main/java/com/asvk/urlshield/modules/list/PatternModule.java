@@ -89,7 +89,7 @@ class PatternConfig extends AModuleConfig {
         views.<TextView>findViewById(R.id.user_content)
                 .setText(getActivity().getString(
                         R.string.mPttrn_userContent,
-                        "https://github.com/TrianguloY/URLCheck/wiki/Custom-patterns"));
+                        "https://github.com/Vnjvibhash/URL-Shield/wiki/Custom-patterns"));
         RegexFix.attachSetting(views.findViewById(R.id.regex_fix));
     }
 }

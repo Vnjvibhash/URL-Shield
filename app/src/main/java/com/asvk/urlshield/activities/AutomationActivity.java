@@ -54,7 +54,7 @@ public class AutomationActivity extends Activity {
 
         ((TextView) findViewById(R.id.user_content)).setText(getString(
                 R.string.auto_userContent,
-                "https://github.com/TrianguloY/URLCheck/wiki/Automations"));
+                "https://github.com/Vnjvibhash/URL-Shield/wiki/Automations"));
 
         findViewById(R.id.icon).setOnClickListener(icon -> {
             var anim = ValueAnimator.ofFloat(0, 360);

@@ -122,7 +122,7 @@ android {
                 .filter { it != "" } // filter empty
                 .flatMap { it.split(';').stream() } // split multiple
                 .map { it.strip() } // trim
-                .filter { it != "TrianguloY" && it != "amitskr" && it != "vnjvibhash & vivekajee" } // exclude author entry
+                .filter { it != "amitskr" && it != "vnjvibhash & vivekajee" } // exclude author entry
                 .distinct().sorted() // keep distinct and sort them
                 .collect { it }.join(', ') // join with commas
         println "Extracted translators: $translators"

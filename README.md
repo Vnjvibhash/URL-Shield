@@ -4,9 +4,7 @@
   <img src="docs/featured.png" alt="URL Shield Feature Graphic" width="600" />
 </p>
 
-**URL Shield** (`com.asvk.urlshield`) is a lightweight, privacy-focused Android intermediary app that intercepts URLs before they open in another browser or app. It lets you inspect, clean, modify, scan, log, automate, and choose exactly how and where links open—with **no ads, no trackers, and no unnecessary permissions**.
-
-Based on [TrianguloY/URLCheck](https://github.com/TrianguloY/URLCheck) (updated through upstream v3.5 / v3.6-pre2 fixes) with URL Shield's Material-inspired home interface, built-in URL tester, and visual browser badge selector.
+**URL Shield** (`com.asvk.urlshield`) is a lightweight, privacy-focused Android intermediary app that intercepts URLs before they open in another browser or app. It lets you inspect, clean, modify, scan, log, automate, and choose exactly how and where links open—with **no ads, no trackers, and no unnecessary permissions**, featuring a Material-inspired home interface, built-in URL tester, and visual browser badge selector.
 
 ---
 
@@ -32,8 +30,8 @@ Verified against the compiled APKs (`aapt2 dump badging` and release output):
 | **Target / Compile SDK** | `API 37` (Android 17) |
 | **Permission** | `android.permission.INTERNET` (used only on explicit user/module action) |
 | **Languages** | English (default), Hindi (`hi`) |
-| **Debug APK** | `app/build/outputs/apk/debug/app-debug.apk` (`2.0 MB` / `2,051,051` bytes) |
-| **Release APK (unsigned)** | `app/build/outputs/apk/release/app-release-unsigned.apk` (`811 KB` / `830,574` bytes, R8 minified + shrunk resources) |
+| **Debug APK** | `app/build/outputs/apk/debug/app-debug.apk` (`2.0 MB` / `2,051,023` bytes) |
+| **Release APK (unsigned)** | `app/build/outputs/apk/release/app-release-unsigned.apk` (`811 KB` / `830,554` bytes, R8 minified + shrunk resources) |
 | **License** | [CC BY 4.0](LICENSE) |
 
 ---
@@ -118,5 +116,5 @@ For signed release builds, provide `RELEASE_STORE_FILE`, `RELEASE_STORE_PASSWORD
 ## Acknowledgments
 
 - Created and maintained as **URL Shield** by **VnjVibhash** (`Amit Sarakar & Vivek Kumar`).
-- Upstream core architecture and modules from [TrianguloY/URLCheck](https://github.com/TrianguloY/URLCheck) and contributors (`PabloOQ`, `anoop-b`, `coderj001`).
+- Open-source contributors (`PabloOQ`, `anoop-b`, `coderj001`).
 - Built-in rule definitions and integrations powered by [ClearURLs](https://rules2.clearurls.xyz/), [StevenBlack/hosts](https://github.com/StevenBlack/hosts), VirusTotal v3 API, and Unshorten.me.
