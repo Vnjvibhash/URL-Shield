@@ -32,7 +32,7 @@ Verified against the compiled APKs (`aapt2 dump badging` and release output):
 | **Target / Compile SDK** | `API 37` (Android 17) |
 | **Permission** | `android.permission.INTERNET` (used only on explicit user/module action) |
 | **Languages** | English (default), Hindi (`hi`) |
-| **Debug APK** | `app/build/outputs/apk/debug/app-debug.apk` (`2.0 MB` / `2,050,963` bytes) |
+| **Debug APK** | `app/build/outputs/apk/debug/app-debug.apk` (`2.0 MB` / `2,051,051` bytes) |
 | **Release APK (unsigned)** | `app/build/outputs/apk/release/app-release-unsigned.apk` (`811 KB` / `830,574` bytes, R8 minified + shrunk resources) |
 | **License** | [CC BY 4.0](LICENSE) |
 
