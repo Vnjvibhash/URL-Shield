@@ -32,8 +32,8 @@ import com.asvk.urlshield.utilities.generics.GenericPref;
 
 public class CustomTabs extends Service {
 
-    public static GenericPref.Bool SHOWTOAST_PREF(Context cntx) {
-        return new GenericPref.Bool("ctabs_toast", false, cntx);
+    public static GenericPref.BoolPref SHOWTOAST_PREF(Context cntx) {
+        return new GenericPref.BoolPref("ctabs_toast", false, cntx);
     }
 
     @Override
@@ -44,7 +44,7 @@ public class CustomTabs extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        log("onStartCommand\n" + intent.toUri(0));
+        log("onStartCommand\n" + (intent == null ? "null" : intent.toUri(0)));
         return super.onStartCommand(intent, flags, startId);
     }
 

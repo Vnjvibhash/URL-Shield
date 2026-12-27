@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 3/4/24, 11:11 AM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -15,12 +15,17 @@
 
 package com.asvk.urlshield.dialogs;
 
+import static com.asvk.urlshield.activities.SettingsActivity.SYNC_PROCESSTEXT_PREF;
+import static com.asvk.urlshield.activities.SettingsActivity.WIDTH_PREF;
+
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.ArrayMap;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -30,16 +35,24 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.asvk.urlshield.BuildConfig;
 import com.asvk.urlshield.R;
 import com.asvk.urlshield.modules.AModuleData;
 import com.asvk.urlshield.modules.AModuleDialog;
+import com.asvk.urlshield.modules.AutomationRules;
 import com.asvk.urlshield.modules.ModuleManager;
+import com.asvk.urlshield.modules.companions.GravityPref;
 import com.asvk.urlshield.modules.companions.VersionManager;
 import com.asvk.urlshield.modules.list.DrawerModule;
 import com.asvk.urlshield.url.UrlData;
 import com.asvk.urlshield.utilities.AndroidSettings;
 import com.asvk.urlshield.utilities.methods.AndroidUtils;
+import com.asvk.urlshield.utilities.methods.Animations;
 import com.asvk.urlshield.utilities.methods.Inflater;
+import com.asvk.urlshield.utilities.methods.JavaUtils.Consumer;
+import com.asvk.urlshield.utilities.methods.LocaleUtils;
+
+import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -48,139 +61,119 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * The main dialog, when opening a url
- */
+/** The main dialog, when opening a url */
 public class MainDialog extends Activity {
 
-    /**
-     * Maximum number of updates to avoid loops
-     */
     private static final int MAX_UPDATES = 100;
 
-    // ------------------- data -------------------
+    private AutomationRules automationRules;
 
-    /**
-     * All active modules
-     */
     private final Map<AModuleDialog, List<View>> modules = new HashMap<>();
-
-    /**
-     * Global data to keep even if the url changes
-     */
     public final Map<String, String> globalData = new HashMap<>();
-
-    /**
-     * The current url
-     */
+    private final Map<String, Consumer<JSONObject>> automations = new ArrayMap<>();
     private UrlData urlData = new UrlData("");
-
-    /**
-     * Currently in the process of updating.
-     */
     private int updating = 0;
 
-    // ------------------- module functions -------------------
-
-    /**
-     * Something wants to set a new url.
-     */
+    /** Something wants to set a new url. */
     public void onNewUrl(UrlData newUrlData) {
-        // mark as next if nothing else yet
         if (updating != 0) {
             AndroidUtils.assertError("Don't call onNewUrl while updating, use the onModifyUrl 'setNewUrl' callback");
             return;
         }
         urlData = newUrlData;
 
-        // fire updates loop
         main_loop:
         while (true) {
             updating++;
 
-            // first notify modules
             for (var module : modules.keySet()) {
-                // skip own if required
                 if (!urlData.triggerOwn && module == urlData.trigger) continue;
                 try {
                     module.onPrepareUrl(urlData);
                 } catch (Exception e) {
-                    e.printStackTrace();
-                    AndroidUtils.assertError("Exception in onPrepareUrl for module " + module.getClass().getName());
+                    AndroidUtils.assertError("Exception in onPrepareUrl for module " + module.getClass().getName(), e);
                 }
             }
 
-            // second ask for modifications
             for (var module : modules.keySet()) {
-                // skip own if required
                 if (!urlData.triggerOwn && module == urlData.trigger) continue;
                 try {
                     var modifiedUrlData = new UrlData[]{null};
                     module.onModifyUrl(urlData, newUrl -> {
-                        // callback to replace the url. Alternative to throwing an exception and catch it here.
-                        // can't use a return value directly because the caller needs to know if it should continue or not.
                         if (!urlData.disableUpdates && updating < MAX_UPDATES) {
-                            // new url accepted
                             modifiedUrlData[0] = newUrl;
                             return true;
                         } else {
-                            // a new url is not accepted
                             return false;
                         }
                     });
                     if (modifiedUrlData[0] != null) {
-                        // modified, restart
                         modifiedUrlData[0].mergeData(urlData);
                         urlData = modifiedUrlData[0];
                         continue main_loop;
                     }
                 } catch (Exception e) {
-                    e.printStackTrace();
-                    AndroidUtils.assertError("Exception in onModifyUrl for module " + module.getClass().getName());
+                    AndroidUtils.assertError("Exception in onModifyUrl for module " + module.getClass().getName(), e);
                 }
             }
 
-            // third notify for final changes
             for (var module : modules.keySet()) {
-                // skip own if required
                 if (!urlData.triggerOwn && module == urlData.trigger) continue;
                 try {
                     module.onDisplayUrl(urlData);
                 } catch (Exception e) {
-                    e.printStackTrace();
-                    AndroidUtils.assertError("Exception in onDisplayUrl for module " + module.getClass().getName());
+                    AndroidUtils.assertError("Exception in onDisplayUrl for module " + module.getClass().getName(), e);
                 }
             }
 
-            // fourth finish notification
             for (var module : modules.keySet()) {
-                // skip own if required
                 if (!urlData.triggerOwn && module == urlData.trigger) continue;
                 try {
-                    module.onFinishUrl(urlData);
+                    module.onFinishUrl();
                 } catch (Exception e) {
-                    e.printStackTrace();
-                    AndroidUtils.assertError("Exception in onFinishUrl for module " + module.getClass().getName());
+                    AndroidUtils.assertError("Exception in onFinishUrl for module " + module.getClass().getName(), e);
+                }
+            }
+
+            if (automationRules.automationsEnabledPref.get()) {
+                for (var matchedAutomation : automationRules.check(urlData, this)) {
+                    for (var automationKey : matchedAutomation.actions()) {
+                        var action = automations.get(automationKey);
+                        if (action == null) {
+                            if (automationRules.automationsShowErrorToast.get()) {
+                                Toast.makeText(this, getString(R.string.auto_notFound, automationKey), Toast.LENGTH_LONG).show();
+                            }
+                        } else {
+                            try {
+                                action.accept(matchedAutomation.args());
+                            } catch (Exception e) {
+                                AndroidUtils.assertError("Exception while running automation " + automationKey, e);
+                            }
+                        }
+                    }
+                    if (matchedAutomation.stop()) {
+                        break;
+                    }
                 }
             }
 
             break;
         }
 
-        // end, reset
+        if (SYNC_PROCESSTEXT_PREF(this).get()
+                && !getIntent().getBooleanExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true)) {
+            setResult(RESULT_OK, new Intent().putExtra(Intent.EXTRA_PROCESS_TEXT, urlData.url));
+        }
+
         updating = 0;
     }
 
-    /**
-     * Return the current url
-     */
-    public String getUrl() {
-        return urlData.url;
+    /** Returns the current url data. Please don't modify it */
+    public UrlData getUrlData() {
+        return urlData;
     }
 
-    /**
-     * Changes a module visibility
-     */
+    /** Changes a module visibility */
     public void setModuleVisibility(AModuleDialog module, boolean visible) {
         var views = modules.get(module);
         if (views == null) {
@@ -192,55 +185,51 @@ public class MainDialog extends Activity {
         }
     }
 
-    // ------------------- initialize -------------------
-
     private LinearLayout ll_main;
     private LinearLayout ll_drawer;
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(LocaleUtils.applyLocale(newBase));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         AndroidSettings.setTheme(this, true);
-        AndroidSettings.setLocale(this);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(R.layout.dialog_main);
         setFinishOnTouchOutside(true);
 
-        // mark as seen if required
         VersionManager.check(this);
 
-        // get views
         ll_main = findViewById(R.id.main);
         ll_drawer = findViewById(R.id.drawer);
         ll_drawer.setVisibility(View.GONE);
 
-        // load url (or urls)
+        AndroidUtils.setActivityWidth(WIDTH_PREF(this).get(), this);
+        AndroidUtils.setActivityGravity(
+                GravityPref.VERTICAL_PREF(this).get().getConstant()
+                        | GravityPref.HORIZONTAL_PREF(this).get().getConstant(),
+                this);
+
+        automationRules = new AutomationRules(this);
+
         var links = getOpenUrl();
         switch (links.size()) {
             case 0:
-                // no links, invalid
-                Toast.makeText(this, R.string.toast_invalid, Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.invalid, Toast.LENGTH_SHORT).show();
                 finish();
                 break;
             case 1:
-                // 1 link, just that
-
-                // initialize
                 initializeModules();
-
-                // show
                 onNewUrl(new UrlData(links.iterator().next()));
                 break;
             default:
-                // multiple links, choose
                 var links_array = links.toArray(new String[0]);
                 new AlertDialog.Builder(this)
                         .setItems(links_array, (dialog, which) -> {
-
-                            // initialize
                             initializeModules();
-
-                            // show
                             onNewUrl(new UrlData(links_array[which]));
                             dialog.dismiss();
                         })
@@ -249,136 +238,103 @@ public class MainDialog extends Activity {
         }
     }
 
-    /**
-     * Initializes the modules
-     */
     private void initializeModules() {
         modules.clear();
         ll_main.removeAllViews();
         ll_drawer.removeAllViews();
         var placeOnDrawer = false;
 
-        // add
         var middleModules = ModuleManager.getModules(false, this);
         for (var module : middleModules) {
             initializeModule(module, placeOnDrawer);
-
-            // If this module is the drawer module, all the remaining modules will be hidden
             if (module instanceof DrawerModule) placeOnDrawer = true;
         }
 
-        // avoid empty
         if (ll_main.getChildCount() == 0) {
-            ll_main.addView(egg()); // ;)
+            ll_main.addView(egg());
         }
+
+        Animations.enableAnimationsRecursively(this);
     }
 
-    /**
-     * Initializes a module by registering with this dialog and adding to the list
-     *
-     * @param moduleData which module to initialize
-     */
     private void initializeModule(AModuleData moduleData, boolean drawer) {
         try {
-            // enabled, add
             AModuleDialog module = moduleData.getDialog(this);
             int layoutId = module.getLayoutId();
 
             View child = null;
 
-            // set content if required
             var views = new ArrayList<View>();
             var ll = drawer ? ll_drawer : ll_main;
             if (layoutId >= 0) {
-
-                // separator if necessary
                 if (ll_main.getChildCount() != 0) views.add(addSeparator(ll));
 
                 ViewGroup parent;
-                // set module block
                 if (ModuleManager.getDecorationsPrefOfModule(moduleData, this).get()) {
-                    // init decorations
                     var block = Inflater.inflate(R.layout.dialog_module, ll);
                     var title = block.<TextView>findViewById(R.id.title);
                     title.setText(getString(R.string.dd, getString(moduleData.getName())));
                     parent = block.findViewById(R.id.mod);
                 } else {
-                    // no decorations
                     parent = ll;
                 }
 
-                // set module content
                 child = Inflater.inflate(layoutId, parent);
                 views.add(child);
             }
 
-            // remove views when decorator pref is enabled, to avoid setting the visibility
-            // consider changing to a different flag
             if (ModuleManager.getDecorationsPrefOfModule(moduleData, this).get()) {
                 views.clear();
             }
 
-            // init
             modules.put(module, views);
             module.onInitialize(child);
+            if (automationRules.automationsEnabledPref.get()) {
+                for (var automation : moduleData.getAutomations()) {
+                    if (BuildConfig.DEBUG && automations.containsKey(automation.key())) {
+                        AndroidUtils.assertError("There is already an automation with key " + automation.key() + "!");
+                    }
+                    automations.put(automation.key(), args -> automation.action().accept(module, args));
+                }
+            }
         } catch (Exception e) {
-            // can't add module
-            e.printStackTrace();
-            AndroidUtils.assertError("Exception in initializeModule for module " + moduleData.getId());
+            AndroidUtils.assertError("Exception in initializeModule for module " + moduleData.getId(), e);
         }
     }
 
-    /**
-     * Adds a separator component to the list of mods
-     */
     private View addSeparator(LinearLayout ll) {
         return Inflater.inflate(R.layout.separator, ll);
     }
 
-    /**
-     * Returns the url that this activity was opened with (intent uri or sent text)
-     */
     private Set<String> getOpenUrl() {
-        // get the intent
         var intent = getIntent();
         if (intent == null) return Collections.emptySet();
 
-        // check the action
-        var action = getIntent().getAction();
+        var action = intent.getAction();
         if (Intent.ACTION_SEND.equals(action)) {
-            // sent text
-            var sharedText = intent.getStringExtra(Intent.EXTRA_TEXT);
+            var sharedText = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
             if (sharedText == null) return Collections.emptySet();
             var links = AndroidUtils.getLinksFromText(sharedText);
-            if (links.isEmpty()) links.add(sharedText.trim()); // no links? just use the whole text, the user requested the app so...
+            if (links.isEmpty()) links.add(sharedText.toString().trim());
             return links;
+        } else if (Intent.ACTION_PROCESS_TEXT.equals(action)) {
+            var text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT);
+            return text == null ? Collections.emptySet() : Set.of(text.toString());
         } else {
-            // other, check data
             var uri = intent.getData();
             if (uri == null) return Collections.emptySet();
             return Collections.singleton(uri.toString());
         }
     }
 
-    // ------------------- drawer module -------------------
-
-    /**
-     * returns the visibility of the drawer
-     */
     public boolean isDrawerVisible() {
         return ll_drawer.getVisibility() != View.GONE;
     }
 
-    /**
-     * Toggles the drawer visibility
-     */
-    public void toggleDrawer() {
-        ll_drawer.setVisibility(isDrawerVisible() ? View.GONE : View.VISIBLE);
+    public void setDrawerVisibility(boolean visible) {
+        ll_drawer.setVisibility(visible ? View.VISIBLE : View.GONE);
     }
 
-    /**
-     * returns true if the drawer contains at least one visible children
-     */
     public boolean anyDrawerChildVisible() {
         int childCount = ll_drawer.getChildCount();
         for (int i = 0; i < childCount; i++) {
@@ -389,11 +345,6 @@ public class MainDialog extends Activity {
         return false;
     }
 
-    /* ------------------- its a secret! ------------------- */
-
-    /**
-     * To be set when there is no module displayed
-     */
     private View egg() {
         var frame = new FrameLayout(this);
 
@@ -413,7 +364,7 @@ public class MainDialog extends Activity {
         a2.start();
 
         var contentB = new ImageView(this);
-        contentB.setImageResource(R.drawable.ic_launcher);
+        contentB.setImageResource(R.drawable.logo);
         frame.addView(contentB);
         var b1 = ObjectAnimator.ofFloat(contentB, "rotation", 360, 0);
         b1.setDuration((long) (4000 + Math.random() * 2000));
@@ -429,6 +380,4 @@ public class MainDialog extends Activity {
 
         return frame;
     }
-
-
 }

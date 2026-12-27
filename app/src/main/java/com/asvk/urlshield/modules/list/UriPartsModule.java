@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 2/29/24, 1:59 PM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -33,13 +33,14 @@ import com.asvk.urlshield.url.UrlData;
 import com.asvk.urlshield.utilities.methods.AndroidUtils;
 import com.asvk.urlshield.utilities.methods.Inflater;
 import com.asvk.urlshield.utilities.methods.JavaUtils;
+import com.asvk.urlshield.utilities.methods.JavaUtils.Supplier;
+import com.asvk.urlshield.utilities.methods.UrlUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
-/**
- * This module shows all parts of the url decoded
- */
+/** This module shows all parts of the url decoded */
 public class UriPartsModule extends AModuleData {
 
     @Override
@@ -84,139 +85,122 @@ class UriPartsDialog extends AModuleDialog {
 
     @Override
     public void onDisplayUrl(UrlData urlData) {
-        // clear
         box.removeAllViews();
 
-        // parse
         var uri = Uri.parse(urlData.url);
         var urlQuerySanitizer = new UrlQuerySanitizer();
-        // the default parseUrl doesn't remove the fragment
-        if (uri.getQuery() != null) {
+        if (uri.getEncodedQuery() != null) {
             urlQuerySanitizer.setAllowUnregisteredParamaters(true);
-            urlQuerySanitizer.parseQuery(uri.getQuery());
+            urlQuerySanitizer.setUnregisteredParameterValueSanitizer(v -> v);
+            urlQuerySanitizer.parseQuery(uri.getEncodedQuery().replace("%", "%25"));
         }
 
-        // domain elements
         if (uri.getAuthority() != null || uri.getScheme() != null) {
-            var domain = addGroup("Domain", -1, null);
-            addPart("scheme", uri.getScheme(), domain, null);
-            addPart("user info", uri.getUserInfo(), domain, null);
-            addPart("host", uri.getHost(), domain, null);
-            addPart("port", uri.getPort() != -1 ? String.valueOf(uri.getPort()) : null, domain, null);
+            var domain = addGroup(R.string.mParts_domain, -1, null);
+            addPart(R.string.mParts_scheme, uri.getScheme(), domain, null);
+            addPart(R.string.mParts_userInfo, uri.getUserInfo(), domain, null);
+            addPart(R.string.mParts_host, uri.getHost(), domain, null);
+            addPart(R.string.mParts_port, uri.getPort() != -1 ? String.valueOf(uri.getPort()) : null, domain, null);
         }
 
-        // paths
         var pathSegments = uri.getPathSegments();
-        if (pathSegments.size() > 0) {
-            var paths = addGroup("Paths", pathSegments.size(), uri.buildUpon().path(null));
+        if (!pathSegments.isEmpty()) {
+            var paths = addGroup(R.string.mParts_paths, pathSegments.size(), uri.buildUpon().path(null));
             for (var i = 0; i < pathSegments.size(); i++) {
-                var pathSegment = pathSegments.get(i);
-
-                var builder = uri.buildUpon();
-                builder.path(null);
-                for (int newI = 0; newI < pathSegments.size(); newI++) {
-                    if (newI != i) builder.appendPath(pathSegments.get(newI));
-                }
-                addPart("/", pathSegment, paths, builder);
+                int removeI = i;
+                addPart("/", pathSegments.get(i), paths, () -> {
+                    var builder = uri.buildUpon();
+                    builder.path(null);
+                    for (int newI = 0; newI < pathSegments.size(); newI++) {
+                        if (newI != removeI) builder.appendPath(pathSegments.get(newI));
+                    }
+                    return builder.build().toString();
+                });
             }
         }
 
-        // query parameters
         var parameters = urlQuerySanitizer.getParameterList();
-        if (parameters.size() > 0) {
-            var queries = addGroup("Parameters", parameters.size(), uri.buildUpon().query(null));
+        if (!parameters.isEmpty()) {
+            var queries = addGroup(R.string.mParts_parameters, parameters.size(), uri.buildUpon().query(null));
             for (var i = 0; i < parameters.size(); i++) {
-                // generate same url but without this parameter
-                var builder = uri.buildUpon();
-                builder.query(null);
-                for (var j = 0; j < parameters.size(); j++) {
-                    if (i != j) builder.appendQueryParameter(parameters.get(j).mParameter, parameters.get(j).mValue);
-                }
-                // append the parameter
-                addPart(parameters.get(i).mParameter, parameters.get(i).mValue, queries, builder);
+                int removeI = i;
+                addPart(UrlUtils.decode(parameters.get(i).mParameter), UrlUtils.decode(parameters.get(i).mValue), queries, () -> {
+                    var builder = uri.buildUpon();
+                    builder.query(null);
+                    for (var newI = 0; newI < parameters.size(); newI++) {
+                        if (newI != removeI) builder.appendQueryParameter(UrlUtils.decode(parameters.get(newI).mParameter), UrlUtils.decode(parameters.get(newI).mValue));
+                    }
+                    return builder.build().toString();
+                });
             }
         }
 
-        // fragment
         if (uri.getFragment() != null) {
-            var fragment = addGroup("Fragment", -1, uri.buildUpon().fragment(null));
+            var fragment = addGroup(R.string.mParts_fragment, -1, uri.buildUpon().fragment(null));
             addPart("#", uri.getFragment(), fragment, null);
         }
 
         setVisibility(box.getChildCount() > 0);
     }
 
-    /**
-     * Adds a collapsible group
-     */
-    private LinearLayout addGroup(String name, int size, Uri.Builder onDelete) {
+    private LinearLayout addGroup(int name, int size, Uri.Builder onDelete) {
         var title = Inflater.inflate(R.layout.uri_part, box);
         title.findViewById(R.id.key).setVisibility(View.GONE);
 
         var name_view = title.<TextView>findViewById(R.id.value);
-        name_view.setText(name + (size <= -1 ? "" : " (" + size + ")"));
+        String label = size <= -1
+                ? getActivity().getString(name)
+                : String.format(Locale.ROOT, "%s (%d)", getActivity().getString(name), size);
+        name_view.setText(label);
         AndroidUtils.setAsClickable(name_view);
 
         var delete_view = title.<Button>findViewById(R.id.delete);
         if (onDelete == null) delete_view.setVisibility(View.GONE);
         else delete_view.setOnClickListener(v -> setUrl(onDelete.build().toString()));
 
+        var groupId = getActivity().getResources().getResourceEntryName(name);
         var group = Inflater.<LinearLayout>inflate(R.layout.dialog_parts, box);
-        group.setVisibility(expandedGroups.contains(name) ? View.VISIBLE : View.GONE);
+        group.setVisibility(expandedGroups.contains(groupId) ? View.VISIBLE : View.GONE);
         AndroidUtils.toggleableListener(
                 title,
-                v -> JavaUtils.toggleContains(expandedGroups, name),
+                v -> JavaUtils.toggleContains(expandedGroups, groupId),
                 v -> {
-                    group.setVisibility(expandedGroups.contains(name) ? View.VISIBLE : View.GONE);
-                    AndroidUtils.setStartDrawables(name_view,
-                            expandedGroups.contains(name) ? R.drawable.arrow_down : R.drawable.arrow_right
-                    );
+                    group.setVisibility(expandedGroups.contains(groupId) ? View.VISIBLE : View.GONE);
+                    name_view.setCompoundDrawablesRelativeWithIntrinsicBounds(expandedGroups.contains(groupId) ? R.drawable.arrow_down : R.drawable.arrow_right, 0, 0, 0);
                 }
         );
 
         return group;
     }
 
-    /**
-     * Adds a part
-     */
-    private void addPart(String name, String value, LinearLayout container, Uri.Builder onDelete) {
+    private void addPart(int name, String value, LinearLayout container, Supplier<String> onDelete) {
+        addPart(getActivity().getString(name), value, container, onDelete);
+    }
+
+    private void addPart(String name, String value, LinearLayout container, Supplier<String> onDelete) {
         if (value == null) return;
-        // create row
         var part = Inflater.inflate(R.layout.uri_part, container);
 
-        // configure key
         var key_view = part.<TextView>findViewById(R.id.key);
         key_view.setText(name.isEmpty() ? getActivity().getString(R.string.mParts_empty) : name);
         if (!name.isEmpty()) key_view.setOnLongClickListener(longTapToCopy);
 
-        // configure value
         var value_view = part.<TextView>findViewById(R.id.value);
         value_view.setText(value);
         AndroidUtils.setAsClickable(value_view);
         value_view.setOnClickListener(v -> setUrl(value));
         value_view.setOnLongClickListener(longTapToCopy);
 
-        // configure delete
         var delete_view = part.<Button>findViewById(R.id.delete);
         if (onDelete != null) {
-            try {
-                var newUrl = onDelete.build().toString();
-                delete_view.setOnClickListener(v -> setUrl(newUrl));
-            } catch (UnsupportedOperationException ignored) {
-                delete_view.setVisibility(View.GONE);
-            }
+            delete_view.setOnClickListener(v -> setUrl(onDelete.get()));
         } else {
             delete_view.setVisibility(View.GONE);
         }
     }
 
-    /**
-     * OnLongClickListener to copy a part (textview text) to the clipboard
-     */
     private final View.OnLongClickListener longTapToCopy = v -> {
         AndroidUtils.copyToClipboard(getActivity(), R.string.mParts_copy, ((TextView) v).getText().toString());
         return true;
     };
-
 }

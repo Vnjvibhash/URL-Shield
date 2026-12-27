@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 2/29/24, 1:59 PM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -14,6 +14,9 @@
  */
 
 package com.asvk.urlshield.modules.list;
+
+import static com.asvk.urlshield.utilities.methods.AndroidUtils.getStringWithPlaceholder;
+import static com.asvk.urlshield.utilities.methods.UrlUtils.decode;
 
 import android.content.Context;
 import android.util.Pair;
@@ -27,37 +30,35 @@ import com.asvk.urlshield.dialogs.MainDialog;
 import com.asvk.urlshield.modules.AModuleConfig;
 import com.asvk.urlshield.modules.AModuleData;
 import com.asvk.urlshield.modules.AModuleDialog;
+import com.asvk.urlshield.modules.AutomationRules;
 import com.asvk.urlshield.modules.companions.ClearUrlCatalog;
 import com.asvk.urlshield.url.UrlData;
-import com.asvk.urlshield.utilities.generics.GenericPref;
+import com.asvk.urlshield.utilities.generics.GenericPref.BoolPref;
 import com.asvk.urlshield.utilities.methods.AndroidUtils;
-import com.asvk.urlshield.utilities.methods.JavaUtils;
+import com.asvk.urlshield.utilities.methods.JavaUtils.Function;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.UnsupportedEncodingException;
-import java.net.URLDecoder;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * This module clears the url using the ClearUrl catalog
- */
+/** This module clears the url using the ClearUrls catalog */
 public class ClearUrlModule extends AModuleData {
 
-    public static GenericPref.Bool REFERRAL_PREF(Context cntx) {
-        return new GenericPref.Bool("clearurl_referral", false, cntx);
+    public static BoolPref REFERRAL_PREF(Context cntx) {
+        return new BoolPref("clearurl_referral", false, cntx);
     }
 
-    public static GenericPref.Bool VERBOSE_PREF(Context cntx) {
-        return new GenericPref.Bool("clearurl_verbose", false, cntx);
+    public static BoolPref VERBOSE_PREF(Context cntx) {
+        return new BoolPref("clearurl_verbose", false, cntx);
     }
 
-    public static GenericPref.Bool AUTO_PREF(Context cntx) {
-        return new GenericPref.Bool("clearurl_auto", false, cntx);
+    public static BoolPref AUTO_PREF(Context cntx) {
+        return new BoolPref("clearurl_auto", false, cntx);
     }
 
     @Override
@@ -79,13 +80,19 @@ public class ClearUrlModule extends AModuleData {
     public AModuleConfig getConfig(ModulesActivity cntx) {
         return new ClearUrlConfig(cntx);
     }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<AutomationRules.Automation<AModuleDialog>> getAutomations() {
+        return (List<AutomationRules.Automation<AModuleDialog>>) (List<?>) ClearUrlDialog.AUTOMATIONS;
+    }
 }
 
 class ClearUrlConfig extends AModuleConfig {
 
-    private final GenericPref.Bool allowReferral;
-    private final GenericPref.Bool verbose;
-    private final GenericPref.Bool auto;
+    private final BoolPref allowReferral;
+    private final BoolPref verbose;
+    private final BoolPref auto;
 
     private final ClearUrlCatalog catalog;
 
@@ -110,17 +117,20 @@ class ClearUrlConfig extends AModuleConfig {
 
         views.findViewById(R.id.update).setOnClickListener(v -> catalog.showUpdater());
         views.findViewById(R.id.edit).setOnClickListener(v -> catalog.showEditor());
-    }
 
+        views.<TextView>findViewById(R.id.tm).setText(getStringWithPlaceholder(getActivity(), R.string.mClear_tm, R.string.clearRules_url));
+    }
 }
 
 class ClearUrlDialog extends AModuleDialog {
 
+    static final List<AutomationRules.Automation<ClearUrlDialog>> AUTOMATIONS = List.of();
+
     public static final String CLEARED = "clearUrl.cleared";
 
-    private final GenericPref.Bool allowReferral;
-    private final GenericPref.Bool verbose;
-    private final GenericPref.Bool auto;
+    private final BoolPref allowReferral;
+    private final BoolPref verbose;
+    private final BoolPref auto;
 
     private final List<Pair<String, JSONObject>> rules;
     private TextView info;
@@ -152,19 +162,17 @@ class ClearUrlDialog extends AModuleDialog {
     }
 
     @Override
-    public void onModifyUrl(UrlData urlData, JavaUtils.Function<UrlData, Boolean> setNewUrl) {
+    public void onModifyUrl(UrlData urlData, Function<UrlData, Boolean> setNewUrl) {
         cleared = urlData.url;
         data = new Data();
 
         if (urlData.getData(CLEARED) != null) {
-            // was cleared
             data.addInfo(R.string.mClear_cleared);
             data.setColor(R.color.good);
         }
 
         whileProvider:
         for (Pair<String, JSONObject> rule : rules) {
-            // evaluate each provider
             String provider = rule.first;
             JSONObject providerData = rule.second;
             try {
@@ -172,60 +180,50 @@ class ClearUrlDialog extends AModuleDialog {
                     continue;
                 }
 
-                // info
                 if (verbose.get()) data.addInfo(R.string.mClear_matches, provider);
 
-                // check blocked completeProvider
                 if (providerData.optBoolean("completeProvider", false)) {
-                    // provider blocked
                     data.addInfo(R.string.mClear_blocked);
                     data.setColor(R.color.bad);
                     continue;
                 }
 
-                // check exceptions
                 if (providerData.has("exceptions")) {
                     JSONArray exceptions = providerData.getJSONArray("exceptions");
                     for (int i = 0; i < exceptions.length(); i++) {
                         String exception = exceptions.getString(i);
                         if (matcher(exception, cleared).find()) {
-                            // exception matches, ignore provider
                             if (verbose.get()) data.addInfo(R.string.mClear_exception, exception);
                             continue whileProvider;
                         }
                     }
                 }
 
-                // apply redirections
                 if (providerData.has("redirections")) {
                     JSONArray redirections = providerData.getJSONArray("redirections");
                     for (int i = 0; i < redirections.length(); i++) {
                         String redirection = redirections.getString(i);
                         Matcher matcher = Pattern.compile(redirection).matcher(cleared);
                         if (matcher.find() && matcher.groupCount() >= 1) {
-                            // redirection found
                             if (providerData.optBoolean("forceRedirection", false)) {
-                                // maybe do something special?
                                 data.addInfo(R.string.mClear_forcedRedirection);
                             } else {
                                 data.addInfo(R.string.mClear_redirection);
                             }
                             if (verbose.get()) data.addDetails(redirection);
-                            cleared = decodeURIComponent(matcher.group(1)); // can't be null, checked in the if
+                            cleared = decodeURIComponent(matcher.group(1));
                             data.setColor(R.color.warning);
                             continue whileProvider;
                         }
                     }
                 }
 
-                // apply rawRules
                 if (providerData.has("rawRules")) {
                     JSONArray rawRules = providerData.getJSONArray("rawRules");
                     for (int i = 0; i < rawRules.length(); i++) {
                         String rawRule = rawRules.getString(i);
                         Matcher matcher = matcher(rawRule, cleared);
                         if (matcher.find()) {
-                            // rawrule matches, apply
                             cleared = matcher.replaceAll("");
                             data.addInfo(R.string.mClear_rawRule);
                             if (verbose.get()) data.addDetails(rawRule);
@@ -234,14 +232,12 @@ class ClearUrlDialog extends AModuleDialog {
                     }
                 }
 
-                // apply rules
                 if (providerData.has("rules")) {
                     JSONArray paths = providerData.getJSONArray("rules");
                     for (int i = 0; i < paths.length(); i++) {
                         String path = "([?&#])" + paths.getString(i) + "=[^&#]*";
                         Matcher matcher = matcher(path, cleared);
                         while (matcher.find()) {
-                            // rule applies
                             cleared = matcher.replaceFirst("$1");
                             matcher.reset(cleared);
                             data.addInfo(R.string.mClear_rule);
@@ -251,14 +247,12 @@ class ClearUrlDialog extends AModuleDialog {
                     }
                 }
 
-                // apply referral rules
                 if (!allowReferral.get() && providerData.has("referralMarketing")) {
                     JSONArray referrals = providerData.getJSONArray("referralMarketing");
                     for (int i = 0; i < referrals.length(); i++) {
                         String referral = "([?&#])" + referrals.getString(i) + "=[^&#]*";
                         Matcher matcher = matcher(referral, cleared);
                         while (matcher.find()) {
-                            // raw rule applies
                             cleared = matcher.replaceFirst("$1");
                             matcher.reset(cleared);
                             data.addInfo(R.string.mClear_referral);
@@ -268,10 +262,7 @@ class ClearUrlDialog extends AModuleDialog {
                     }
                 }
 
-                // if changed, fix cleaning artifacts
                 if (!cleared.equals(urlData.url)) {
-
-                    // remove empty elements
                     cleared = cleared
                             .replaceAll("\\?&+", "?")
                             .replaceAll("\\?#", "#")
@@ -280,16 +271,14 @@ class ClearUrlDialog extends AModuleDialog {
                             .replaceAll("&#", "#")
                             .replaceAll("&$", "")
                             .replaceAll("#&+", "#")
-                            .replaceAll("#$", "")
-                    ;
+                            .replaceAll("#$", "");
 
-                    // restore missing domain
                     if (!cleared.matches("^https?://.*")) {
                         cleared = "http://" + cleared;
                     }
                 }
             } catch (JSONException | UnsupportedEncodingException e) {
-                e.printStackTrace();
+                AndroidUtils.assertError("Invalid rule", e);
                 if (verbose.get()) {
                     data.addInfo(R.string.mClear_error);
                     data.addDetails(provider);
@@ -297,13 +286,10 @@ class ClearUrlDialog extends AModuleDialog {
             }
         }
 
-        // url changed
         if (!cleared.equals(urlData.url)) {
-            // apply automatically if required
             if (auto.get())
                 if (setNewUrl.apply(new UrlData(cleared).putData(CLEARED, CLEARED))) return;
 
-            // enable button
             data.enabled = true;
             if (verbose.get()) {
                 data.info += "\n\n -> " + cleared;
@@ -313,16 +299,12 @@ class ClearUrlDialog extends AModuleDialog {
 
     @Override
     public void onDisplayUrl(UrlData urlData) {
-        // update button
         fix.setEnabled(data.enabled);
 
-        // update text
         if (data.info.isEmpty()) {
-            // nothing found
             info.setText(R.string.mClear_noRules);
             setVisibility(false);
         } else {
-            // something found
             info.setText(data.info);
             setVisibility(true);
         }
@@ -330,73 +312,41 @@ class ClearUrlDialog extends AModuleDialog {
         else AndroidUtils.clearRoundedColor(info);
     }
 
-    /* ------------------- internal ------------------- */
-
-    /**
-     * Dataclass for transferring data
-     */
     private class Data {
         public boolean enabled = false;
         String info = "";
         int color = 0;
 
-        /**
-         * Changes the color, managing importance
-         */
         void setColor(int newColor) {
-            if (color == R.color.bad && newColor == R.color.warning) return; // keep bad instead of replacing with warning
+            if (color == R.color.bad && newColor == R.color.warning) return;
             color = newColor;
         }
 
-        /**
-         * Appends a line to the info textview, manages linebreaks
-         */
         void addInfo(int line, Object... formatArgs) {
             if (!info.isEmpty()) info += "\n";
             info += getActivity().getString(line, formatArgs);
         }
 
-        /**
-         * utility to append details to the info textview, after calling append
-         */
-        void addDetails(String data) {
-            info += ": " + data;
+        void addDetails(String detail) {
+            info += ": " + detail;
         }
-
     }
 
-    /**
-     * Clear the url
-     */
     private void clear() {
         if (cleared != null) setUrl(new UrlData(cleared).putData(CLEARED, CLEARED));
     }
 
-    // ------------------- utils -------------------
-
-    /**
-     * Hopefully the same as javascript's decodeURIComponent
-     * Idea from https://stackoverflow.com/a/6926987, but using own implementation
-     */
     private static String decodeURIComponent(String text) throws UnsupportedEncodingException {
-        StringBuilder result = new StringBuilder();
-        String[] parts = text.split("\\+");
-        for (String part : parts) {
+        var result = new StringBuilder();
+        var parts = text.split("\\+");
+        for (var part : parts) {
             if (result.length() != 0) result.append('+');
-            result.append(URLDecoder.decode(part, "UTF-8"));
+            result.append(decode(part));
         }
         return result.toString();
     }
 
-    /**
-     * Matches case insensitive regex into an input
-     *
-     * @param regex regex to use
-     * @param input input to use
-     * @return the matcher object
-     */
     private static Matcher matcher(String regex, String input) {
         return Pattern.compile(regex, Pattern.CASE_INSENSITIVE).matcher(input);
     }
-
 }

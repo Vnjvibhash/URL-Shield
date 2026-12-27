@@ -16,14 +16,17 @@
 <resources>
     <string name="app_name" translatable="false">URL Shield</string>
 
-    <string name="lnk_playStore" translatable="false">Play Store</string>
-    <string name="lnk_fDroid" translatable="false">F-Droid</string>
-
-
     <string name="dd" translatable="false">%s:</string>
 
     <string name="vivekajee" translatable="false">Amit &amp; Vivek</string>
     <string name="contributors" translatable="false">Amit Sarakar &amp; Vivek Kumar</string>
 
     <string name="sample_url" translatable="false"><![CDATA[http://www.google.com/?ref=referrer&foo=bar#tag]]></string>
+    <string name="json_sample" translatable="false">{…}</string>
+    <string name="remove_symbol" translatable="false">✕</string>
+    <string name="arrow_symbol" translatable="false">➔</string>
+    <string name="vtLogin_url" translatable="false">https://www.virustotal.com/gui/join-us</string>
+    <string name="clearRules_url" translatable="false">https://docs.clearurls.xyz/latest/specs/rules</string>
+    <string name="stevenBlack_url" translatable="false">https://github.com/StevenBlack/hosts</string>
+    <string name="unshorten_url" translatable="false">https://unshorten.me</string>
 </resources>

@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 2/29/24, 1:59 PM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -26,9 +26,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * Catalog of hosts configuration. The whole hosts files are not included as ready-to-use copy like ClearURLs, because they are a lot bigger.
- * Instead, the configuration specifies the urls where to download them, and a parsed&optimized version is saved instead.
- * Manual update is required, they are too big and they should be updated in a background process
+ * Catalog of hosts configuration.
  */
 public class HostsCatalog extends JsonCatalog {
 
@@ -61,10 +59,9 @@ public class HostsCatalog extends JsonCatalog {
                 .put(cntx.getString(R.string.vivekajee), new JSONObject()
                         .put("color", "#FCDABA")
                         .put("hosts", new JSONArray()
-                                .put("triangularapps.blogspot.com")
-                                .put("asvk.github.io"))
-                        .put("enabled", "false")
-                )
-                ;
+                                .put("vivekajee.in")
+                                .put("vnjvibhash.github.io"))
+                        .put("enabled", false)
+                );
     }
 }

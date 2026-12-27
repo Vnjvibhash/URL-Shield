@@ -14,12 +14,14 @@
   ~ */
   -->
 
-<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <shortcut
         android:shortcutId="openClipboard"
         android:enabled="true"
         android:icon="@mipmap/clipboard_launcher"
-        android:shortcutShortLabel="@string/shortcut_checkClipboard">
+        android:shortcutShortLabel="@string/shortcut_checkClipboard"
+        tools:targetApi="n_mr1">
         <intent
             android:action="android.intent.action.VIEW"
             android:targetPackage="com.asvk.urlshield"

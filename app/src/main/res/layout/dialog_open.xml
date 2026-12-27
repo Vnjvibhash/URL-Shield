@@ -61,7 +61,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="@drawable/open_right"
-            android:contentDescription="@string/app_name"
+            android:contentDescription="@string/mOpen_withDesc"
             android:src="@drawable/arrow_down"
             android:tint="?attr/colorAccent" />
 
@@ -115,7 +115,7 @@
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_margin="@dimen/minPadding"
-                    android:contentDescription="@string/mOpen_tabsDesc"
+                    android:contentDescription="@string/mOpen_incognitoDesc"
                     android:src="@drawable/no_incognito" />
             </LinearLayout>
         </LinearLayout>
@@ -138,7 +138,7 @@
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_margin="@dimen/minPadding"
-                    android:contentDescription="@string/mOpen_tabsDesc"
+                    android:contentDescription="@string/mOpen_copyUrl"
                     android:src="@drawable/copy" />
             </LinearLayout>
         </LinearLayout>
@@ -160,8 +160,8 @@
                     style="?android:attr/buttonBarButtonStyle"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
-                    android:layout_margin="@dimen/smallPadding"
-                    android:contentDescription="@string/mOpen_tabsDesc"
+                    android:layout_margin="@dimen/minPadding"
+                    android:contentDescription="@string/mOpen_share"
                     android:src="@drawable/share" />
             </LinearLayout>
         </LinearLayout>

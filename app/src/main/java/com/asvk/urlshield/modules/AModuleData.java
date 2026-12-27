@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 2/29/24, 1:59 PM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -18,38 +18,30 @@ package com.asvk.urlshield.modules;
 import com.asvk.urlshield.activities.ModulesActivity;
 import com.asvk.urlshield.dialogs.MainDialog;
 
+import java.util.Collections;
+import java.util.List;
+
 public abstract class AModuleData {
 
-    /**
-     * @return the unique identifier of this module
-     */
+    /** @return the unique identifier of this module */
     public abstract String getId();
 
-    /**
-     * @return the user visible name of this module
-     */
+    /** @return the user visible name of this module */
     public abstract int getName();
 
-    /**
-     * @return whether this module should be enabled by default
-     */
+    /** @return whether this module should be enabled by default */
     public boolean isEnabledByDefault() {
         return true;
     }
 
-    /**
-     * Returns the dialog fragment of this module
-     *
-     * @param cntx for the fragment
-     * @return the initialized module dialog class
-     */
+    /** Returns the dialog fragment of this module */
     public abstract AModuleDialog getDialog(MainDialog cntx);
 
-    /**
-     * Returns the configuration fragment of this module
-     *
-     * @param cntx for the fragment
-     * @return the initialized module configuration class
-     */
+    /** Returns the configuration fragment of this module */
     public abstract AModuleConfig getConfig(ModulesActivity cntx);
+
+    /** Returns the list of automations this module can provide */
+    public List<AutomationRules.Automation<AModuleDialog>> getAutomations() {
+        return Collections.emptyList();
+    }
 }

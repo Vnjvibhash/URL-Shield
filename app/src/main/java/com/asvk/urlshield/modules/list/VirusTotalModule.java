@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 2/29/24, 1:59 PM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -15,12 +15,19 @@
 
 package com.asvk.urlshield.modules.list;
 
+import static com.asvk.urlshield.modules.list.VirusTotalDialog.ScanState.CHECKING;
+import static com.asvk.urlshield.modules.list.VirusTotalDialog.ScanState.IDLE;
+import static com.asvk.urlshield.modules.list.VirusTotalDialog.ScanState.SCANNING;
+import static com.asvk.urlshield.utilities.methods.AndroidUtils.getStringWithPlaceholder;
+
 import android.app.AlertDialog;
 import android.content.Context;
 import android.graphics.Color;
 import android.text.Editable;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import com.asvk.urlshield.R;
@@ -29,20 +36,22 @@ import com.asvk.urlshield.dialogs.MainDialog;
 import com.asvk.urlshield.modules.AModuleConfig;
 import com.asvk.urlshield.modules.AModuleData;
 import com.asvk.urlshield.modules.AModuleDialog;
+import com.asvk.urlshield.modules.AutomationRules;
 import com.asvk.urlshield.modules.companions.VirusTotalUtility;
 import com.asvk.urlshield.url.UrlData;
-import com.asvk.urlshield.utilities.generics.GenericPref;
+import com.asvk.urlshield.utilities.generics.GenericPref.StringPref;
 import com.asvk.urlshield.utilities.methods.AndroidUtils;
-import com.asvk.urlshield.utilities.methods.UrlUtils;
 import com.asvk.urlshield.utilities.wrappers.DefaultTextWatcher;
 
-/**
- * This module uses the VirusTotal api (https://developers.virustotal.com/reference) for url reports
- */
+import java.util.List;
+
+/** This module uses the VirusTotal v3 API for url reports */
 public class VirusTotalModule extends AModuleData {
 
-    static GenericPref.Str API_PREF(Context cntx) {
-        return new GenericPref.Str("api_key", "", cntx);
+    public static final String PREF = "api_key";
+
+    static StringPref API_PREF(Context cntx) {
+        return new StringPref(PREF, "", cntx);
     }
 
     @Override
@@ -69,11 +78,17 @@ public class VirusTotalModule extends AModuleData {
     public AModuleConfig getConfig(ModulesActivity cntx) {
         return new VirusTotalConfig(cntx);
     }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<AutomationRules.Automation<AModuleDialog>> getAutomations() {
+        return (List<AutomationRules.Automation<AModuleDialog>>) (List<?>) VirusTotalDialog.AUTOMATIONS;
+    }
 }
 
 class VirusTotalConfig extends AModuleConfig {
 
-    final GenericPref.Str api_key;
+    final StringPref api_key;
 
     public VirusTotalConfig(ModulesActivity cntx) {
         super(cntx);
@@ -81,9 +96,9 @@ class VirusTotalConfig extends AModuleConfig {
     }
 
     @Override
-    public boolean canBeEnabled() {
+    public int cannotEnableErrorId() {
         final String key = api_key.get();
-        return key != null && !key.isEmpty();
+        return key != null && !key.isEmpty() ? -1 : R.string.mVT_noKey;
     }
 
     @Override
@@ -93,28 +108,68 @@ class VirusTotalConfig extends AModuleConfig {
 
     @Override
     public void onInitialize(View views) {
-        var edit_key = views.<TextView>findViewById(R.id.api_key);
-        edit_key.setText(api_key.get());
+        var edit_key = views.<EditText>findViewById(R.id.api_key);
+        var test = views.<Button>findViewById(R.id.test);
+        var result = views.<TextView>findViewById(R.id.result);
+        var testing = views.<ProgressBar>findViewById(R.id.testing);
+
+        testing.setVisibility(View.GONE);
+
         edit_key.addTextChangedListener(new DefaultTextWatcher() {
             @Override
             public void afterTextChanged(Editable s) {
                 api_key.set(s.toString());
-                if (!canBeEnabled()) disable();
+                if (cannotEnableErrorId() != -1) {
+                    disable();
+                }
+
+                test.setEnabled(s.length() != 0);
+                result.setText("");
             }
         });
+        edit_key.setText(api_key.get());
+
+        test.setOnClickListener(v -> {
+            testing.setVisibility(View.VISIBLE);
+            test.setEnabled(false);
+            edit_key.setEnabled(false);
+            result.setText("");
+            new Thread(() -> {
+                var user = VirusTotalUtility.getUser(api_key.get());
+                getActivity().runOnUiThread(() -> {
+                    testing.setVisibility(View.GONE);
+                    test.setEnabled(true);
+                    edit_key.setEnabled(true);
+                    if (user == null) result.setText(R.string.mVT_error);
+                    else result.setText(getActivity().getString(R.string.mVT_validKey, user));
+                });
+            }).start();
+        });
+
+        views.<TextView>findViewById(R.id.label).setText(getStringWithPlaceholder(getActivity(), R.string.mVT_desc, R.string.vtLogin_url));
     }
 }
 
 class VirusTotalDialog extends AModuleDialog {
 
+    static final List<AutomationRules.Automation<VirusTotalDialog>> AUTOMATIONS = List.of(
+            new AutomationRules.Automation<>("scan", R.string.auto_scan, VirusTotalDialog::scanOrCancel)
+    );
+
     private static final int RETRY_TIMEOUT = 5000;
     private Button btn_scan;
     private TextView txt_result;
 
-    private boolean scanning = false;
-    private VirusTotalUtility.InternalReponse result = null;
+    enum ScanState {
+        IDLE,
+        CHECKING,
+        SCANNING,
+    }
 
-    private final GenericPref.Str api_key;
+    private volatile ScanState scanState = IDLE;
+    private VirusTotalUtility.InternalResponse result = null;
+
+    private final StringPref api_key;
 
     public VirusTotalDialog(MainDialog dialog) {
         super(dialog);
@@ -142,102 +197,73 @@ class VirusTotalDialog extends AModuleDialog {
 
     @Override
     public void onDisplayUrl(UrlData urlData) {
-        // TODO: cancel on onPrepare
-        scanning = false;
+        scanState = IDLE;
         result = null;
         updateUI();
     }
 
-    /**
-     * Performs a scan of the current url, in background.
-     * Or cancels current scan
-     */
     private void scanOrCancel() {
-        if (scanning) {
-            // already scanning? cancel
-            scanning = false;
+        if (scanState != IDLE) {
+            scanState = IDLE;
         } else {
-            // start scan
-            scanning = true;
+            scanState = CHECKING;
             new Thread(this::_scanUrl).start();
         }
         updateUI();
     }
 
-    /**
-     * Manages the scanning in the background
-     */
     private void _scanUrl() {
-        VirusTotalUtility.InternalReponse response;
-        while (scanning) {
-            // asks for the report
+        VirusTotalUtility.InternalResponse response;
+        while (scanState != IDLE) {
             response = VirusTotalUtility.scanUrl(getUrl(), api_key.get(), getActivity());
 
-            // check valid report
-            if (response.detectionsTotal > 0 || response.error != null) {
+            if (response != null) {
                 result = response;
-                scanning = false;
+                scanState = IDLE;
                 getActivity().runOnUiThread(this::updateUI);
                 return;
             }
 
-            // retry if still no report
+            scanState = SCANNING;
+            getActivity().runOnUiThread(this::updateUI);
             try {
                 Thread.sleep(RETRY_TIMEOUT);
             } catch (InterruptedException e) {
-                e.printStackTrace();
+                Thread.currentThread().interrupt();
+                AndroidUtils.assertError("Interrupted while scanning URL", e);
+                return;
             }
         }
-
     }
 
-    /**
-     * Updates the ui
-     */
     private void updateUI() {
-        if (scanning) {
-            // scanning in progress, show cancel
+        if (scanState != IDLE) {
             btn_scan.setText(R.string.mVT_cancel);
-            setResult(getActivity().getString(R.string.mVT_scanning), 0);
+            setResult(getActivity().getString(scanState == SCANNING ? R.string.mVT_scanning : R.string.mStatus_checking), 0);
             btn_scan.setEnabled(true);
         } else {
-            // not a scanning in progress
             btn_scan.setText(R.string.mVT_scan);
             if (result == null) {
-                // no result available, new url
                 setResult("", 0);
                 btn_scan.setEnabled(true);
             } else {
-                // result available
                 if (result.error != null) {
-                    // an error ocurred
                     setResult(result.error, Color.TRANSPARENT);
                     btn_scan.setEnabled(true);
                 } else {
-                    // valid result
                     btn_scan.setEnabled(false);
                     if (result.detectionsPositive > 2) {
-                        // more that two bad detection, bad url
                         setResult(getActivity().getString(R.string.mVT_badUrl, result.detectionsPositive, result.detectionsTotal, result.date), R.color.bad);
                     } else if (result.detectionsPositive > 0) {
-                        // 1 or 2 bad detections, warning
                         setResult(getActivity().getString(R.string.mVT_warningUrl, result.detectionsPositive, result.detectionsTotal, result.date), R.color.warning);
                     } else {
-                        // no detections, good
                         setResult(getActivity().getString(R.string.mVT_goodUrl, result.detectionsTotal, result.date), R.color.good);
                     }
                 }
             }
         }
-
     }
 
-    /**
-     * Utility to update the ui
-     *
-     * @param message with this message
-     * @param color   and this background color
-     */
     private void setResult(String message, int color) {
         txt_result.setText(message);
         if (color != 0) {
@@ -247,21 +273,15 @@ class VirusTotalDialog extends AModuleDialog {
         }
     }
 
-    /**
-     * Shows the report results
-     *
-     * @param details if true, the virustotal page is opened, if false just a basic dialog with the json
-     */
-    private void showInfo(boolean details) {
+    private void showInfo(boolean debug) {
         if (result == null || result.error != null) return;
 
-        if (details) {
-            UrlUtils.openUrlRemoveThis(result.scanUrl, getActivity());
-        } else {
-            // TODO: beautify this
-            new AlertDialog.Builder(getActivity())
-                    .setMessage(result.info)
-                    .show();
-        }
+        new AlertDialog.Builder(getActivity())
+                .setTitle(R.string.mVT_name)
+                .setMessage(debug ? result.debugData : result.info)
+                .setPositiveButton("virustotal.com", (dialog, which) -> setUrl(result.scanUrl))
+                .setNeutralButton(debug ? "Abc: xyz" : "{...}", (dialog, which) -> showInfo(!debug))
+                .setNegativeButton(R.string.close, null)
+                .show();
     }
 }

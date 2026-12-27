@@ -1,0 +1,66 @@
+# Generates and uploads a release version when a new tag is pushed
+name: Create release
+
+on:
+  push:
+    tags:
+      - v*
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the repository files
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+
+      - name: Create release store file
+        if: ${{ secrets.RELEASE_STORE_FILE != '' }}
+        run: |
+          RELEASE_STORE_FILE=$(readlink -f release_store_file)
+          echo -n "$RELEASE_STORE_FILE_ENCRYPTED" | base64 --decode > $RELEASE_STORE_FILE
+          echo "RELEASE_STORE_FILE=$RELEASE_STORE_FILE" >> "$GITHUB_ENV"
+        env:
+          RELEASE_STORE_FILE_ENCRYPTED: ${{ secrets.RELEASE_STORE_FILE }}
+
+      - name: Build & assemble
+        run: ./gradlew build assembleRelease
+        env:
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+
+      - name: Upload apk as artifact
+        uses: actions/upload-artifact@v7
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        with:
+          path: ./app/build/outputs/apk/release/*.apk
+          archive: false
+
+      - name: Upload apk to release
+        if: ${{ github.event_name == 'push' }}
+        run: |
+          gh release create "$TAG" ./app/build/outputs/apk/release/*.apk \
+            --title="URL Shield ${TAG#v} release apk" \
+            --generate-notes \
+            --latest \
+            --verify-tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}

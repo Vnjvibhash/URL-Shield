@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 2/29/24, 1:59 PM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -20,16 +20,10 @@ import android.app.Activity;
 import com.asvk.urlshield.activities.ModulesActivity;
 import com.asvk.urlshield.fragments.Fragment;
 
-/**
- * Base class for a module configuration fragment
- */
+/** Base class for a module configuration fragment */
 public abstract class AModuleConfig implements Fragment {
 
-    // ------------------- private data -------------------
-
     private final ModulesActivity activity;
-
-    // ------------------- initialization -------------------
 
     public AModuleConfig() {
         this.activity = null;
@@ -39,30 +33,20 @@ public abstract class AModuleConfig implements Fragment {
         this.activity = activity;
     }
 
-    // ------------------- abstract functions -------------------
-
     /**
-     * @return true iff this module can be enabled (possibly from current settings).
-     * True by default
+     * returns -1 if the module can be enabled, or the resource id of a string describing why it can't.
      */
-    public boolean canBeEnabled() {
-        return true;
+    public int cannotEnableErrorId() {
+        return -1;
     }
 
-    // ------------------- utilities -------------------
-
-    /**
-     * Disables this module
-     */
+    /** Disables this module */
     public final void disable() {
         if (activity != null) activity.disableModule(this);
     }
 
-    /**
-     * Returns the config activity. Will be null when initialized with empty constructor
-     */
+    /** Returns the config activity. Will be null when initialized with empty constructor */
     public final Activity getActivity() {
         return activity;
     }
-
 }

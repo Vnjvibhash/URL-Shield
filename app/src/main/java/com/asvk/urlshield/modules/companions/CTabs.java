@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 2/29/24, 1:59 PM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -17,121 +17,77 @@ package com.asvk.urlshield.modules.companions;
 
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageButton;
 
 import com.asvk.urlshield.R;
-import com.asvk.urlshield.utilities.generics.GenericPref;
+import com.asvk.urlshield.utilities.generics.GenericPref.EnumerationPref;
 import com.asvk.urlshield.utilities.methods.AndroidUtils;
 
 /**
- * Static elements related to CTabs
- * Maybe move here all the other CTabs logic?
+ * Manages Custom Tabs toggle and extras.
  */
 public class CTabs {
 
-    /**
-     * Ctabs extra intent
-     */
     private static final String EXTRA = "android.support.customtabs.extra.SESSION";
+    private static final String EXTRA_OPTOUT = "android.support.customtabs.extra.user_opt_out";
 
-    /**
-     * CTabs preference
-     */
-    public static GenericPref.Enumeration<OnOffConfig> PREF(Context cntx) {
-        return new GenericPref.Enumeration<>("open_ctabs", OnOffConfig.AUTO, OnOffConfig.class, cntx);
+    public static EnumerationPref<OnOffConfig> PREF(Context cntx) {
+        return new EnumerationPref<>("open_ctabs", OnOffConfig.AUTO, OnOffConfig.class, cntx);
     }
 
-    /**
-     * Returns true iff the CTabs feature is available on the device
-     */
-    public static boolean isAvailable() {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2;
-    }
-
-
-    /* ------------------- state ------------------- */
-
-    private final GenericPref.Enumeration<OnOffConfig> pref;
+    private final EnumerationPref<OnOffConfig> pref;
     private boolean state = false;
+    private ImageButton button;
 
     public CTabs(Context cntx) {
         pref = PREF(cntx);
     }
 
-    /**
-     * Initialization from a given intent and a button to toggle
-     */
+    /** Initialization from a given intent and a button to toggle */
     public void initFrom(Intent intent, ImageButton button) {
-        boolean visible;
-        if (CTabs.isAvailable()) {
-            // configure
-            switch (pref.get()) {
-                case AUTO:
-                default:
-                    // If auto we get it from the intent
-                    state = intent.hasExtra(CTabs.EXTRA);
-                    visible = true;
-                    break;
-                case HIDDEN:
-                    // If hidden we also get it from the intent
-                    state = intent.hasExtra(CTabs.EXTRA);
-                    visible = false;
-                    break;
-                case DEFAULT_ON:
-                    state = true;
-                    visible = true;
-                    break;
-                case DEFAULT_OFF:
-                    state = false;
-                    visible = true;
-                    break;
-                case ALWAYS_ON:
-                    state = true;
-                    visible = false;
-                    break;
-                case ALWAYS_OFF:
-                    state = false;
-                    visible = false;
-                    break;
-            }
-        } else {
-            // not available, just ignore
-            visible = false;
-        }
+        this.button = button;
+        state = switch (pref.get()) {
+            case AUTO, HIDDEN -> intent.hasExtra(CTabs.EXTRA);
+            case DEFAULT_ON, ALWAYS_ON -> true;
+            case DEFAULT_OFF, ALWAYS_OFF -> false;
+        };
+        var visible = switch (pref.get()) {
+            case AUTO, DEFAULT_ON, DEFAULT_OFF -> true;
+            case HIDDEN, ALWAYS_ON, ALWAYS_OFF -> false;
+        };
 
-        // set
         if (visible) {
-            // show
             AndroidUtils.longTapForDescription(button);
-            AndroidUtils.toggleableListener(button,
-                    o -> state = !state,
-                    view -> view.setImageResource(state ? R.drawable.ctabs_on : R.drawable.ctabs_off)
-            );
+            button.setOnClickListener(v -> setState(!state));
+            setState(state);
             button.setVisibility(View.VISIBLE);
         } else {
-            // hide
             button.setVisibility(View.GONE);
         }
     }
 
-    /**
-     * applies the setting to a given intent
-     */
+    /** Sets the cTabs state */
+    public void setState(boolean state) {
+        this.state = state;
+        button.setImageResource(state ? R.drawable.ctabs_on : R.drawable.ctabs_off);
+    }
+
+    /** applies the setting to a given intent */
     public void apply(Intent intent) {
-        if (!CTabs.isAvailable()) return;
         if (state && !intent.hasExtra(CTabs.EXTRA)) {
-            // enable Custom tabs
             Bundle extras = new Bundle();
-            extras.putBinder(CTabs.EXTRA, null); //  Set to null for no session
+            extras.putBinder(CTabs.EXTRA, null);
             intent.putExtras(extras);
         }
 
         if (!state && intent.hasExtra(CTabs.EXTRA)) {
-            // disable Custom tabs
             intent.removeExtra(CTabs.EXTRA);
+        }
+
+        if (state && intent.hasExtra(EXTRA_OPTOUT)) {
+            intent.removeExtra(EXTRA_OPTOUT);
         }
     }
 }

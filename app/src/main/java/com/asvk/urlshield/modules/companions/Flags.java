@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 2/29/24, 1:59 PM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -19,31 +19,24 @@ import android.annotation.SuppressLint;
 import android.content.Intent;
 
 import com.asvk.urlshield.modules.AModuleDialog;
+import com.asvk.urlshield.utilities.methods.AndroidUtils;
 
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * Represents intent flags
- * Stores all the flags and it states, can be retrieved as list or as int
- * Non-compatible flags are ignored
+ * Represents intent flags.
  */
 public class Flags {
 
-    /**
-     * Default flags (name, on/off). Default visibility is 'hidden'
-     */
+    /** Default flags (name, on/off). Default visibility is 'hidden' */
     public static final Map<String, Boolean> DEFAULT_STATE = Map.of(
             "ACTIVITY_NEW_TASK", true,
             "ACTIVITY_EXCLUDE_FROM_RECENTS", false
     );
 
-    // ------------------- static -------------------
-
-    // https://github.com/MuntashirAkon/AppManager/blob/19782da4c8556c817ba5795554a1cc21f38af13a/app/src/main/java/io/github/muntashirakon/AppManager/intercept/ActivityInterceptor.java#L92
     private static final Set<String> ALL_FLAGS = Set.of(
-            // all have a 'FLAG_' prefix
             "GRANT_READ_URI_PERMISSION",
             "GRANT_WRITE_URI_PERMISSION",
             "FROM_BACKGROUND",
@@ -78,16 +71,15 @@ public class Flags {
             "ACTIVITY_REQUIRE_DEFAULT"
     );
 
-    private static final Map<String, Integer> compatibleFlags = new TreeMap<>(); // TreeMap to have the entries sorted by key
+    private static final Map<String, Integer> compatibleFlags = new TreeMap<>();
 
     static {
-        // Only get flags that are present in the current Android version
         for (var flag : ALL_FLAGS) {
             try {
                 compatibleFlags.put(flag, (Integer) Intent.class.getField("FLAG_" + flag).get(null));
             } catch (NoSuchFieldException ignored) {
             } catch (IllegalAccessException e) {
-                e.printStackTrace();
+                AndroidUtils.assertError("Unable to get flag field", e);
             }
         }
     }
@@ -96,49 +88,29 @@ public class Flags {
         return new TreeMap<>(compatibleFlags);
     }
 
-    // ------------------- CRUD -------------------
-
     private int flags;
 
-    /**
-     * New empty flags
-     */
     public Flags() {
         this(0x00000000);
     }
 
-    /**
-     * New flags from existing source
-     */
     public Flags(int hex) {
         setFlags(hex);
     }
 
-    /**
-     * check if a flag by name is set
-     */
     public boolean isSet(String flagName) {
         var flag = compatibleFlags.get(flagName);
         return flag != null && (flags & flag) != 0;
     }
 
-    /**
-     * get Flags
-     */
     public int getFlags() {
         return flags;
     }
 
-    /**
-     * Replaces the stored flags with the received hex
-     */
     public void setFlags(int hex) {
         this.flags = hex;
     }
 
-    /**
-     * Sets the flag to the received boolean
-     */
     public void setFlag(String flagName, boolean set) {
         var flag = compatibleFlags.get(flagName);
         if (flag != null) {
@@ -150,12 +122,6 @@ public class Flags {
         }
     }
 
-    // ------------------- utils -------------------
-
-    /**
-     * parses a text as an hexadecimal flags string.
-     * Returns null if invalid
-     */
     private static Integer toInteger(String text) {
         if (text != null && text.matches(REGEX)) {
             return Integer.parseInt(text.replaceAll("^0x", ""), BASE);
@@ -164,29 +130,19 @@ public class Flags {
         }
     }
 
-    /**
-     * Converts an int flags to string
-     */
     private static String toHexString(int flags) {
         return "0x" + Integer.toString(flags, BASE);
     }
-
-    // ------------------- store/load flags -------------------
-    // this handles the store and load of the flags, if something wants to get the flags
-    // it should always use these methods.
 
     private static final String DATA_FLAGS = "flagsEditor.flags";
     private static final String REGEX = "(0x)?[a-fA-F\\d]{1,8}";
     private static final int BASE = 16;
 
-    /**
-     * Applies the custom (or default) flags to an intent
-     */
+    /** Applies the custom (or default) flags to an intent */
     @SuppressLint("WrongConstant")
     public static void applyGlobalFlags(Intent intent, AModuleDialog instance) {
         var flags = toInteger(instance.getData(DATA_FLAGS));
         if (flags == null) {
-            // the flags module is disabled, apply the default
             var computedFlags = new Flags(intent.getFlags());
             for (var flag_state : DEFAULT_STATE.entrySet()) {
                 computedFlags.setFlag(flag_state.getKey(), flag_state.getValue());
@@ -197,9 +153,7 @@ public class Flags {
         intent.setFlags(flags);
     }
 
-    /**
-     * Stores the flags in GlobalData
-     */
+    /** Stores the flags in GlobalData */
     public static void setGlobalFlags(Flags flags, AModuleDialog instance) {
         instance.putData(DATA_FLAGS, flags == null ? null : toHexString(flags.getFlags()));
     }

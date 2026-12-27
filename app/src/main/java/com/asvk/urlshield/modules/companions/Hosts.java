@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 2/29/24, 1:59 PM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -22,8 +22,10 @@ import android.util.Pair;
 
 import com.asvk.urlshield.R;
 import com.asvk.urlshield.utilities.generics.JsonCatalog;
+import com.asvk.urlshield.utilities.methods.AndroidUtils;
+import com.asvk.urlshield.utilities.methods.HttpUtils;
 import com.asvk.urlshield.utilities.methods.JavaUtils;
-import com.asvk.urlshield.utilities.methods.StreamUtils;
+import com.asvk.urlshield.utilities.methods.JavaUtils.Function;
 import com.asvk.urlshield.utilities.wrappers.InternalFile;
 import com.asvk.urlshield.utilities.wrappers.ProgressDialog;
 
@@ -33,18 +35,15 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-/**
- * Represents and manages the hosts data
- */
+/** Represents and manages the hosts data */
 public class Hosts {
 
     private final HostsCatalog data;
 
     private static final char SEPARATOR = '\t';
     private static final int FILES = 128;
-    private static final String PREFIX = "hosts_";
+    public static final String PREFIX = "hosts_";
 
-    // A custom mapping from a given hash with queryable buckets
     private final HashMap<Integer, HashMap<String, Pair<String, String>>> buckets = new HashMap<>();
     private final Activity cntx;
 
@@ -53,9 +52,7 @@ public class Hosts {
         data = new HostsCatalog(cntx);
     }
 
-    /**
-     * Builds the hosts database (asks first)
-     */
+    /** Builds the hosts database (asks first) */
     public void build(boolean showEditor, Runnable onFinished) {
         var builder = new AlertDialog.Builder(cntx)
                 .setTitle(R.string.mHosts_buildTitle)
@@ -69,25 +66,19 @@ public class Hosts {
                 );
 
         if (showEditor) builder
-                .setNeutralButton(R.string.json_edit, (dialog, which) -> data.showEditor());
+                .setNeutralButton(R.string.json_editor, (dialog, which) -> data.showEditor());
 
         builder.show();
     }
 
-    /**
-     * @see JsonCatalog#showEditor
-     */
+    /** @see JsonCatalog#showEditor() */
     public void showEditor() {
         data.showEditor();
     }
 
-    /**
-     * Background thread that builds the database (and notifies progress)
-     */
     private void _build(ProgressDialog progress, Runnable onFinished) {
         var catalog = data.getCatalog();
 
-        // delete previous first
         var fileNames = getFileNames();
         progress.setMessage(cntx.getString(R.string.mHosts_buildClear));
         progress.setMax(fileNames.size());
@@ -96,7 +87,6 @@ public class Hosts {
             progress.increaseProgress();
         }
 
-        // iterate for each entry
         Log.d("HOSTS", "Building mapping");
         progress.setMax(catalog.length());
         for (var label : JavaUtils.toList(catalog.keys())) {
@@ -106,40 +96,34 @@ public class Hosts {
                 var color = entry.optString("color", "-");
                 var replace = entry.optBoolean("replace", true);
                 if (entry.has("file")) {
-                    // download from remote file
                     var file = entry.optString("file");
-
                     progress.setMessage(cntx.getString(R.string.mHosts_buildDownload, label, file));
-
                     Log.d("HOSTS", "Downloading " + file);
-                    StreamUtils.streamFromUrl(file, line -> {
-                        var parts = line.replaceAll("#.*", "").trim().split(" +");
-                        if (parts.length != 2) return;
-                        // valid, add
-                        add(parts[1], Pair.create(label, color), replace);
+                    HttpUtils.streamFromUrl(file, line -> {
+                        var parts = line.replaceAll("#.*", "").trim().split("\\s+");
+                        for (int i = 1; i < parts.length; i++) {
+                            add(parts[i], Pair.create(label, color), replace);
+                        }
+                        if (parts.length == 1) add(parts[0], Pair.create(label, color), replace);
                     });
                 }
                 if (entry.has("hosts")) {
-                    // add hosts directly
                     var hosts = entry.getJSONArray("hosts");
                     for (int i = 0; i < hosts.length(); i++) {
                         add(hosts.getString(i), Pair.create(label, color), replace);
                     }
                 }
             } catch (JSONException | IOException e) {
-                e.printStackTrace();
+                AndroidUtils.assertError("Exception while trying to build database from entry", e);
             }
             progress.increaseProgress();
         }
 
-
-        // save as files
         progress.setMessage(cntx.getString(R.string.mHosts_buildSave));
         progress.setMax(buckets.size());
         for (var bucket : buckets.entrySet()) {
             var builder = new StringBuilder();
             for (var entry : bucket.getValue().entrySet()) {
-                // each line has <domain,label,color>
                 builder.append(entry.getKey().replace(SEPARATOR, ' '))
                         .append(SEPARATOR)
                         .append(entry.getValue().first.replace(SEPARATOR, ' '))
@@ -155,7 +139,6 @@ public class Hosts {
                     .set(builder.toString());
         }
 
-        // notify finish
         Log.d("HOSTS", "Built: " + size() + " entries");
         progress.dismiss();
         cntx.runOnUiThread(() -> {
@@ -163,21 +146,21 @@ public class Hosts {
         });
     }
 
-    /**
-     * return true if the database is built
-     */
     public boolean isUninitialized() {
         return buckets.isEmpty() && getFileNames().isEmpty();
     }
 
-    /**
-     * Returns the label and color for the host, null if not in the database
-     */
     public Pair<String, String> contains(String host) {
+        var contains = containsExact(host);
+        if (contains != null) return contains;
+        if (!host.contains(".")) return null;
+        return contains(host.split("\\.", 2)[1]);
+    }
+
+    public Pair<String, String> containsExact(String host) {
         return getBucket(host, key -> {
             var values = new HashMap<String, Pair<String, String>>();
             new InternalFile(PREFIX + key, cntx).stream(line -> {
-                // each line has <domain,label,color>
                 var elements = line.split(String.valueOf(SEPARATOR), 3);
                 if (elements.length == 3) values.put(elements[0], Pair.create(elements[1], elements[2]));
             });
@@ -185,11 +168,6 @@ public class Hosts {
         }).get(host);
     }
 
-    /* ------------------- internal ------------------- */
-
-    /**
-     * returns all the files from this database
-     */
     private ArrayList<String> getFileNames() {
         var files = new ArrayList<String>();
         for (var fileName : cntx.fileList()) {
@@ -198,10 +176,6 @@ public class Hosts {
         return files;
     }
 
-    /**
-     * The number of hosts.
-     * I miss streams :(
-     */
     public int size() {
         var s = 0;
         for (var value : buckets.values()) {
@@ -210,31 +184,18 @@ public class Hosts {
         return s;
     }
 
-    /**
-     * Add a new host to the memory catalog
-     * If replace is false existing entries won't be replaced
-     */
     private void add(String host, Pair<String, String> data, boolean replace) {
         var bucket = getBucket(host, k -> new HashMap<>());
         if (replace || !bucket.containsKey(host)) bucket.put(host, data);
     }
 
-    /**
-     * returns the bucket of a value, if not ready computes it
-     */
-    private HashMap<String, Pair<String, String>> getBucket(String value, JavaUtils.Function<Integer, HashMap<String, Pair<String, String>>> compute) {
-        // HASHING
+    private HashMap<String, Pair<String, String>> getBucket(String value, Function<Integer, HashMap<String, Pair<String, String>>> compute) {
         var hash = Math.floorMod(value.hashCode(), FILES);
-
-        // get
         var bucket = buckets.get(hash);
         if (bucket == null) {
-            // or set
             bucket = compute.apply(hash);
             buckets.put(hash, bucket);
         }
-
         return bucket;
     }
-
 }

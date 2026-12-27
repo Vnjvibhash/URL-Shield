@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 3/10/24, 2:33 AM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -15,6 +15,7 @@
 
 package com.asvk.urlshield.modules.list;
 
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -31,42 +32,43 @@ import com.asvk.urlshield.dialogs.MainDialog;
 import com.asvk.urlshield.modules.AModuleConfig;
 import com.asvk.urlshield.modules.AModuleData;
 import com.asvk.urlshield.modules.AModuleDialog;
+import com.asvk.urlshield.modules.AutomationRules;
 import com.asvk.urlshield.modules.companions.CTabs;
 import com.asvk.urlshield.modules.companions.Flags;
 import com.asvk.urlshield.modules.companions.Incognito;
 import com.asvk.urlshield.modules.companions.LastOpened;
+import com.asvk.urlshield.modules.companions.ShareUtility;
+import com.asvk.urlshield.modules.companions.Size;
 import com.asvk.urlshield.url.UrlData;
-import com.asvk.urlshield.utilities.generics.GenericPref;
+import com.asvk.urlshield.utilities.generics.GenericPref.BoolPref;
+import com.asvk.urlshield.utilities.generics.GenericPref.EnumerationPref;
 import com.asvk.urlshield.utilities.methods.AndroidUtils;
+import com.asvk.urlshield.utilities.methods.JavaUtils;
 import com.asvk.urlshield.utilities.methods.PackageUtils;
-import com.asvk.urlshield.utilities.methods.UrlUtils;
+import com.asvk.urlshield.utilities.wrappers.IntentApp;
 import com.asvk.urlshield.utilities.wrappers.RejectionDetector;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 
-/**
- * This module contains an open and share buttons
- */
+/** This module contains open, browser-selector, ctabs, incognito, copy and share buttons */
 public class OpenModule extends AModuleData {
 
-    public static GenericPref.Bool CLOSEOPEN_PREF(Context cntx) {
-        return new GenericPref.Bool("open_closeopen", true, cntx);
+    public static BoolPref CLOSEOPEN_PREF(Context cntx) {
+        return new BoolPref("open_closeopen", true, cntx);
     }
 
-    public static GenericPref.Bool CLOSESHARE_PREF(Context cntx) {
-        return new GenericPref.Bool("open_closeshare", true, cntx);
+    public static BoolPref NOREFERRER_PREF(Context cntx) {
+        return new BoolPref("open_noReferrer", false, cntx);
     }
 
-    public static GenericPref.Bool CLOSECOPY_PREF(Context cntx) {
-        return new GenericPref.Bool("open_closecopy", false, cntx);
+    public static BoolPref REJECTED_PREF(Context cntx) {
+        return new BoolPref("open_rejected", true, cntx);
     }
 
-    public static GenericPref.Bool NOREFERRER_PREF(Context cntx) {
-        return new GenericPref.Bool("open_noReferrer", false, cntx);
-    }
-
-    public static GenericPref.Bool MERGECOPY_PREF(Context cntx) {
-        return new GenericPref.Bool("open_mergeCopy", false, cntx);
+    public static EnumerationPref<Size> ICONSIZE_PREF(Context cntx) {
+        return new EnumerationPref<>("open_iconsize", Size.NORMAL, Size.class, cntx);
     }
 
     @Override
@@ -88,22 +90,49 @@ public class OpenModule extends AModuleData {
     public AModuleConfig getConfig(ModulesActivity cntx) {
         return new OpenConfig(cntx);
     }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<AutomationRules.Automation<AModuleDialog>> getAutomations() {
+        return (List<AutomationRules.Automation<AModuleDialog>>) (List<?>) OpenDialog.AUTOMATIONS;
+    }
 }
 
 class OpenDialog extends AModuleDialog {
-    private int indexB = 0;
-    private final GenericPref.Bool closeOpenPref;
-    private final GenericPref.Bool closeSharePref;
-    private final GenericPref.Bool closeCopyPref;
-    private final GenericPref.Bool noReferrerPref;
-    private final GenericPref.Bool mergeCopyPref;
+
+    static final List<AutomationRules.Automation<OpenDialog>> AUTOMATIONS = List.of(
+            new AutomationRules.Automation<>("open", R.string.auto_open, (dialog, args) -> {
+                var component = args.optString("component");
+                var packageName = args.optString("package");
+                if (component.isEmpty() && packageName.isEmpty()) dialog.openUrl(0);
+                else dialog.openUrl(
+                        component.isEmpty() ? null : ComponentName.unflattenFromString(component),
+                        packageName.isEmpty() ? null : packageName);
+            }),
+            new AutomationRules.Automation<>("share", R.string.auto_share, dialog ->
+                    dialog.shareUtility.shareUrl()),
+            new AutomationRules.Automation<>("copy", R.string.auto_copy, dialog ->
+                    dialog.shareUtility.copyUrl()),
+            new AutomationRules.Automation<>("ctabs", R.string.auto_ctabs, dialog ->
+                    dialog.cTabs.setState(true)),
+            new AutomationRules.Automation<>("incognito", R.string.auto_incognito, dialog ->
+                    dialog.incognito.setState(true)),
+            new AutomationRules.Automation<>("close", R.string.auto_close, dialog -> dialog.getActivity().finish())
+    );
+
+    private final BoolPref closeOpenPref;
+    private final BoolPref noReferrerPref;
+    private final BoolPref rejectedPref;
+    private final EnumerationPref<Size> iconSizePref;
 
     private final LastOpened lastOpened;
     private final CTabs cTabs;
     private final Incognito incognito;
     private final RejectionDetector rejectionDetector;
+    private final ShareUtility.Dialog shareUtility;
 
-    private List<String> packages;
+    private List<IntentApp> intentApps;
+    private int selectedIndex = 0;
     private Button btn_open;
     private ImageView browserIcon;
     private ImageButton btn_openWith;
@@ -117,11 +146,11 @@ class OpenDialog extends AModuleDialog {
         cTabs = new CTabs(dialog);
         incognito = new Incognito(dialog);
         rejectionDetector = new RejectionDetector(dialog);
+        shareUtility = new ShareUtility.Dialog(dialog);
         closeOpenPref = OpenModule.CLOSEOPEN_PREF(dialog);
-        closeSharePref = OpenModule.CLOSESHARE_PREF(dialog);
-        closeCopyPref = OpenModule.CLOSECOPY_PREF(dialog);
         noReferrerPref = OpenModule.NOREFERRER_PREF(dialog);
-        mergeCopyPref = OpenModule.MERGECOPY_PREF(dialog);
+        rejectedPref = OpenModule.REJECTED_PREF(dialog);
+        iconSizePref = OpenModule.ICONSIZE_PREF(dialog);
     }
 
     @Override
@@ -131,53 +160,28 @@ class OpenDialog extends AModuleDialog {
 
     @Override
     public void onInitialize(View views) {
-        Intent intent = getActivity().getIntent();
+        var intent = getActivity().getIntent();
 
-        // ctabs
         cTabs.initFrom(intent, views.findViewById(R.id.ctabs));
-
-        // incognito
         incognito.initFrom(intent, views.findViewById(R.id.mode_incognito));
 
-        // init open
         openParent = views.findViewById(R.id.open_parent);
-        btn_open = views.findViewById(R.id.open);
-        btn_open.setOnClickListener(v -> openUrl(indexB));
-
-        // init browserIcon
         browserIcon = views.findViewById(R.id.browser_icon);
+        btn_open = views.findViewById(R.id.open);
+        btn_open.setOnClickListener(v -> openUrl(selectedIndex));
 
-        // init openWith
         btn_openWith = views.findViewById(R.id.open_with);
         btn_openWith.setOnClickListener(v -> showList());
+        AndroidUtils.longTapForDescription(btn_openWith);
 
-        // init copy & share
-        var btn_copy = views.findViewById(R.id.copyUrl);
-        var btn_share = views.findViewById(R.id.share);
-        btn_share.setOnClickListener(v -> shareUrl());
-        if (mergeCopyPref.get()) {
-            // merge mode (single button)
-            btn_copy.setVisibility(View.GONE);
-            btn_share.setOnLongClickListener(v -> {
-                copyUrl();
-                return true;
-            });
-        } else {
-            // split mode (two buttons)
-            btn_copy.setOnClickListener(v -> copyUrl());
-            AndroidUtils.longTapForDescription(btn_share);
-            AndroidUtils.longTapForDescription(btn_copy);
-        }
-
-        // init openWith popup
         popup = new PopupMenu(getActivity(), btn_open);
         popup.setOnMenuItemClickListener(item -> {
-            indexB =item.getItemId();
-            btn_open.setText(getActivity().getString(R.string.mOpen_with, PackageUtils.getPackageName(packages.get(item.getItemId()), getActivity())));
-            selectBrowserIcons(indexB);
-            return false;
+            selectApp(item.getItemId());
+            return true;
         });
         menu = popup.getMenu();
+
+        shareUtility.onInitialize(views);
     }
 
     @Override
@@ -185,164 +189,115 @@ class OpenDialog extends AModuleDialog {
         updateSpinner(urlData.url);
     }
 
-    // ------------------- Spinner -------------------
-
-    /**
-     * Populates the spinner with the apps that can open it, in preference order
-     */
+    /** Populates the spinner with the apps that can open it, in preference order */
     private void updateSpinner(String url) {
-        packages = PackageUtils.getOtherPackages(UrlUtils.getViewIntent(url, null), getActivity());
+        selectedIndex = 0;
+        intentApps = IntentApp.getOtherPackages(new Intent(Intent.ACTION_VIEW, Uri.parse(url)), getActivity());
 
-        // remove referrer
         if (noReferrerPref.get()) {
-            packages.remove(AndroidUtils.getReferrer(getActivity()));
+            var referrer = AndroidUtils.getReferrer(getActivity());
+            JavaUtils.removeIf(intentApps, ri -> Objects.equals(ri.getPackage(), referrer));
         }
 
-        // remove rejected
-        // note: this will be called each time, so a rejected package will not be rejected again if the user changes the url and goes back. This is expected
-        packages.remove(rejectionDetector.getPrevious(url));
+        if (rejectedPref.get() && Intent.ACTION_VIEW.equals(getActivity().getIntent().getAction())) {
+            var rejected = rejectionDetector.getPrevious(url);
+            JavaUtils.removeIf(intentApps, ri -> Objects.equals(ri.getComponent(), rejected));
+        }
 
-        // check no apps
-        if (packages.isEmpty()) {
+        if (intentApps.isEmpty()) {
             btn_open.setText(R.string.mOpen_noapps);
+            btn_open.setCompoundDrawables(null, null, null, null);
+            browserIcon.setImageResource(R.drawable.default_browser);
             AndroidUtils.setEnabled(openParent, false);
             btn_open.setEnabled(false);
-//            btn_openWith.setVisibility(View.GONE);
+            btn_openWith.setVisibility(View.GONE);
             return;
         }
 
-        // sort
-        lastOpened.sort(packages, getUrl());
+        lastOpened.sort(intentApps, getUrl());
 
-        // set
-        btn_open.setText(getActivity().getString(R.string.mOpen_with, PackageUtils.getPackageName(packages.get(indexB), getActivity())));
         AndroidUtils.setEnabled(openParent, true);
         btn_open.setEnabled(true);
-        selectBrowserIcons(indexB);
+        selectApp(0);
+
         menu.clear();
-        if (packages.size() != 1) {
+        if (intentApps.size() == 1) {
+            btn_openWith.setVisibility(View.GONE);
+        } else {
             btn_openWith.setVisibility(View.VISIBLE);
-            for (int i = 1; i < packages.size(); i++) {
-                menu.add(Menu.NONE, i, i, getActivity().getString(R.string.mOpen_with, PackageUtils.getPackageName(packages.get(i), getActivity())));
+            for (int i = 0; i < intentApps.size(); i++) {
+                var label = intentApps.get(i).getLabel(getActivity());
+                menu.add(Menu.NONE, i, i, label);
             }
         }
-
-//        if (packages.size() == 1) {
-//            btn_openWith.setVisibility(View.GONE);
-//        } else {
-//            btn_openWith.setVisibility(View.VISIBLE);
-//            for (int i = 1; i < packages.size(); i++) {
-//                menu.add(Menu.NONE, i, i, getActivity().getString(R.string.mOpen_with, PackageUtils.getPackageName(packages.get(i), getActivity())));
-//            }
-//        }
-
     }
 
-    // ------------------- Buttons -------------------
+    private void selectApp(int index) {
+        if (intentApps == null || index < 0 || index >= intentApps.size()) return;
+        selectedIndex = index;
+        var app = intentApps.get(index);
+        var label = getActivity().getString(R.string.mOpen_with, app.getLabel(getActivity()));
+        btn_open.setText(label);
+        btn_open.setCompoundDrawables(app.getIcon(getActivity(), iconSizePref.get()), null, null, null);
+        selectBrowserIcon(app);
+    }
 
-    /**
-     * Open url in a specific app
-     *
-     * @param index index from the packages list of the app to use
-     */
+    private void selectBrowserIcon(IntentApp app) {
+        var pkg = app.getPackage().toLowerCase(Locale.ROOT);
+        var label = app.getLabel(getActivity()).toString().toLowerCase(Locale.ROOT);
+
+        if (pkg.startsWith("com.android.chrome") || pkg.startsWith("com.chrome.") || label.contains("chrome")) {
+            browserIcon.setImageResource(R.drawable.chrome);
+        } else if (pkg.startsWith("com.microsoft.emmx") || pkg.startsWith("com.microsoft.bing") || label.contains("edge") || label.contains("bing")) {
+            browserIcon.setImageResource(R.drawable.ms_edge);
+        } else if (pkg.startsWith("com.opera.") || label.contains("opera")) {
+            browserIcon.setImageResource(R.drawable.opera);
+        } else if (pkg.startsWith("org.mozilla.") || label.contains("firefox")) {
+            browserIcon.setImageResource(R.drawable.firefox);
+        } else {
+            var icon = app.getIcon(getActivity(), Size.BIG);
+            if (icon != null) {
+                browserIcon.setImageDrawable(icon);
+            } else {
+                browserIcon.setImageResource(R.drawable.default_browser);
+            }
+        }
+    }
+
     private void openUrl(int index) {
-        // get
-        if (index < 0 || index >= packages.size()) return;
-        var chosen = packages.get(index);
+        if (intentApps == null || index < 0 || index >= intentApps.size()) return;
+        var chosenComponent = intentApps.get(index).getComponent();
 
-        // update as preferred over the rest
-        lastOpened.prefer(chosen, packages, getUrl());
+        lastOpened.prefer(chosenComponent, intentApps, getUrl());
+        openUrl(chosenComponent, null);
+    }
 
-        // open
+    private void openUrl(ComponentName component, String packageName) {
         var intent = new Intent(getActivity().getIntent());
         if (Intent.ACTION_VIEW.equals(intent.getAction())) {
-            // preserve original VIEW intent
             intent.setData(Uri.parse(getUrl()));
-            intent.setComponent(null);
-            intent.setPackage(chosen);
         } else {
-            // replace with new VIEW intent
-            intent = UrlUtils.getViewIntent(getUrl(), chosen);
+            intent = new Intent(Intent.ACTION_VIEW, Uri.parse(getUrl()));
         }
+        intent.setComponent(component);
+        intent.setPackage(packageName);
 
-        // ctabs
         cTabs.apply(intent);
-
-        // incognito
         incognito.apply(intent);
-
-        // apply flags from global data (probably set by flags module, if active) or by default
         Flags.applyGlobalFlags(intent, this);
 
-        // rejection detector: mark as open
-        rejectionDetector.markAsOpen(getUrl(), chosen);
+        if (component != null) rejectionDetector.markAsOpen(getUrl(), component);
 
-        // open
         PackageUtils.startActivity(intent, R.string.toast_noApp, getActivity());
 
-        // finish activity
         if (closeOpenPref.get()) {
             this.getActivity().finish();
         }
     }
 
-    /**
-     * Show the popup with the rest of the apps
-     */
     private void showList() {
         popup.show();
     }
-
-    /**
-     * Shares the url as text
-     */
-    private void shareUrl() {
-        // create send intent
-        var sendIntent = new Intent();
-        sendIntent.setAction(Intent.ACTION_SEND);
-        sendIntent.putExtra(Intent.EXTRA_TEXT, getUrl());
-        sendIntent.setType("text/plain");
-
-        // share intent
-        var chooser = Intent.createChooser(sendIntent, getActivity().getString(R.string.mOpen_share));
-        PackageUtils.startActivity(
-                chooser,
-                R.string.mOpen_noapps,
-                getActivity()
-        );
-        if (closeSharePref.get()) {
-            getActivity().finish();
-        }
-    }
-
-    /**
-     * Copy the url
-     */
-    private void copyUrl() {
-        AndroidUtils.copyToClipboard(getActivity(), R.string.mOpen_clipboard, getUrl());
-        if (closeCopyPref.get()) {
-            getActivity().finish();
-        }
-    }
-
-    /**
-     * Set the Browser Icon
-     */
-    private void selectBrowserIcons(int index) {
-        if(getActivity().getString(R.string.mOpen_with, PackageUtils.getPackageName(packages.get(index), getActivity())).equals("Open with Chrome"))
-            browserIcon.setImageDrawable(getActivity().getResources().getDrawable(R.drawable.chrome));
-        else if (getActivity().getString(R.string.mOpen_with, PackageUtils.getPackageName(packages.get(index), getActivity())).equals("Open with Bing"))
-            browserIcon.setImageDrawable(getActivity().getResources().getDrawable(R.drawable.ms_edge));
-        else if (getActivity().getString(R.string.mOpen_with, PackageUtils.getPackageName(packages.get(index), getActivity())).equals("Open with Opera"))
-            browserIcon.setImageDrawable(getActivity().getResources().getDrawable(R.drawable.opera));
-        else if (getActivity().getString(R.string.mOpen_with, PackageUtils.getPackageName(packages.get(index), getActivity())).equals("Open with Firefox"))
-            browserIcon.setImageDrawable(getActivity().getResources().getDrawable(R.drawable.firefox));
-        else if (getActivity().getString(R.string.mOpen_with, PackageUtils.getPackageName(packages.get(index), getActivity())).equals("Open with Brave"))
-            browserIcon.setImageDrawable(getActivity().getResources().getDrawable(R.drawable.default_browser));
-        else
-            browserIcon.setImageDrawable(getActivity().getResources().getDrawable(R.drawable.default_browser));
-    }
-
 }
 
 class OpenConfig extends AModuleConfig {
@@ -358,18 +313,14 @@ class OpenConfig extends AModuleConfig {
 
     @Override
     public void onInitialize(View views) {
-        if (CTabs.isAvailable()) {
-            CTabs.PREF(getActivity()).attachToSpinner(views.findViewById(R.id.ctabs_pref), null);
-        } else {
-            views.findViewById(R.id.ctabs_parent).setVisibility(View.GONE);
-        }
+        CTabs.PREF(getActivity()).attachToSpinner(views.findViewById(R.id.ctabs_pref), null);
         Incognito.PREF(getActivity()).attachToSpinner(views.findViewById(R.id.incognito_pref), null);
         OpenModule.CLOSEOPEN_PREF(getActivity()).attachToSwitch(views.findViewById(R.id.closeopen_pref));
-        OpenModule.CLOSESHARE_PREF(getActivity()).attachToSwitch(views.findViewById(R.id.closeshare_pref));
-        OpenModule.CLOSECOPY_PREF(getActivity()).attachToSwitch(views.findViewById(R.id.closecopy_pref));
         OpenModule.NOREFERRER_PREF(getActivity()).attachToSwitch(views.findViewById(R.id.noReferrer));
+        OpenModule.REJECTED_PREF(getActivity()).attachToSwitch(views.findViewById(R.id.rejected));
         LastOpened.PERDOMAIN_PREF(getActivity()).attachToSwitch(views.findViewById(R.id.perDomain));
-        OpenModule.MERGECOPY_PREF(getActivity()).attachToSwitch(views.findViewById(R.id.mergeCopy_pref));
+        OpenModule.ICONSIZE_PREF(getActivity()).attachToSpinner(views.findViewById(R.id.iconsize_pref), null);
+
+        ShareUtility.onInitializeConfig(views, getActivity());
     }
 }
-

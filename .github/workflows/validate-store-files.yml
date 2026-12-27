@@ -2,21 +2,19 @@ name: Validate Triple-T store files
 # use it on your own project: https://github.com/TrianguloY/action-validate-Triple-T
 
 on:
-  # run this workflow on master branch push
   push:
     branches:
-      - master
-  # run this workflow on master pull requests
+      - main
   pull_request:
     branches:
-      - master
+      - main
 
 jobs:
   validation:
     runs-on: ubuntu-latest
     steps:
       - name: Download project files
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Validate Triple-T files
         uses: TrianguloY/action-validate-Triple-T@v1

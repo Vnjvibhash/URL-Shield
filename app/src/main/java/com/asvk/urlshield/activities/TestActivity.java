@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 3/10/24, 4:09 AM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -16,71 +16,75 @@
 package com.asvk.urlshield.activities;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Patterns;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.EditText;
 
-import com.asvk.urlshield.BuildConfig;
 import com.asvk.urlshield.R;
 import com.asvk.urlshield.utilities.AndroidSettings;
 import com.asvk.urlshield.utilities.methods.AndroidUtils;
+import com.asvk.urlshield.utilities.methods.LocaleUtils;
 import com.asvk.urlshield.utilities.methods.PackageUtils;
 
-/**
- * An example full-screen activity that shows and hides the system UI (i.e.
- * status bar and navigation/system bar) with user interaction.
- */
+import java.util.Locale;
+
 public class TestActivity extends Activity {
-    EditText url;
-    String uri;
+
+    private EditText url;
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(LocaleUtils.applyLocale(newBase));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         AndroidSettings.setTheme(this, false);
-        AndroidSettings.setLocale(this);
         setContentView(R.layout.activity_test);
+        setTitle(R.string.test);
         AndroidUtils.configureUp(this);
 
-        if (!BuildConfig.DEBUG) {
-            // on release, append version to the action bar title
-            setTitle(getTitle() + " (V" + BuildConfig.VERSION_NAME + ")");
-        } else {
-            // on no-alpha, append type
-            setTitle(getTitle() + " (" + BuildConfig.BUILD_TYPE + ")");
-        }
-
-        url=findViewById(R.id.uri);
-
+        url = findViewById(R.id.uri);
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
-            // press the 'back' button in the action bar to go back
-            onBackPressed();
+            finish();
             return true;
         }
         return super.onOptionsItemSelected(item);
     }
 
-    public void openSample(View view) {
-        PackageUtils.startActivity(new Intent(Intent.ACTION_VIEW,
-                Uri.parse(getString(R.string.sample_url))
-        ).setPackage(getPackageName()), R.string.toast_noApp, this);
+    public void checkURL(View view) {
+        var input = url.getText().toString().trim();
+        var lower = input.toLowerCase(Locale.ROOT);
+        if (!lower.startsWith("http://") && !lower.startsWith("https://")) {
+            input = "https://" + input;
+        }
+
+        if (Patterns.WEB_URL.matcher(input).matches() || AndroidUtils.EVERY_URL_PATTERN.matcher(input).matches()) {
+            PackageUtils.startActivity(
+                    new Intent(Intent.ACTION_VIEW, Uri.parse(input)).setPackage(getPackageName()),
+                    R.string.toast_noApp,
+                    this
+            );
+        } else {
+            url.setError(getString(R.string.error_invalid_url));
+        }
     }
 
-    public void checkURL(View view) {
-        uri=url.getText().toString().trim();
-        if (uri.startsWith("https://") || uri.startsWith("http://")) {
-            PackageUtils.startActivity(new Intent(Intent.ACTION_VIEW,
-                    Uri.parse(uri)
-            ).setPackage(getPackageName()), R.string.toast_noApp, this);
-        } else {
-            url.setError("Please Enter Correct URL");
-        }
+    public void openSample(View view) {
+        PackageUtils.startActivity(
+                new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.sample_url))).setPackage(getPackageName()),
+                R.string.toast_noApp,
+                this
+        );
     }
 }

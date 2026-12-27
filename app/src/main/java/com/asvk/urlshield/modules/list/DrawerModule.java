@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 2/29/24, 1:59 PM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -24,13 +24,12 @@ import com.asvk.urlshield.dialogs.MainDialog;
 import com.asvk.urlshield.modules.AModuleConfig;
 import com.asvk.urlshield.modules.AModuleData;
 import com.asvk.urlshield.modules.AModuleDialog;
+import com.asvk.urlshield.modules.AutomationRules;
 import com.asvk.urlshield.modules.DescriptionConfig;
-import com.asvk.urlshield.url.UrlData;
-import com.asvk.urlshield.utilities.methods.AndroidUtils;
 
-/**
- * A special module that manages the drawer functionality
- */
+import java.util.List;
+
+/** A special module that manages the drawer functionality */
 public class DrawerModule extends AModuleData {
     @Override
     public String getId() {
@@ -56,16 +55,25 @@ public class DrawerModule extends AModuleData {
     public AModuleConfig getConfig(ModulesActivity cntx) {
         return new DescriptionConfig(R.string.mDrawer_desc);
     }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<AutomationRules.Automation<AModuleDialog>> getAutomations() {
+        return (List<AutomationRules.Automation<AModuleDialog>>) (List<?>) DrawerDialog.AUTOMATIONS;
+    }
 }
 
 class DrawerDialog extends AModuleDialog {
+
+    static final List<AutomationRules.Automation<DrawerDialog>> AUTOMATIONS = List.of(
+            new AutomationRules.Automation<>("drawer", R.string.auto_drawer, dialog -> dialog.setDrawerVisibility(true))
+    );
+
     private ImageView buttonL;
     private ImageView buttonR;
-    private final MainDialog dialog;
 
     public DrawerDialog(MainDialog dialog) {
         super(dialog);
-        this.dialog = dialog;
     }
 
     @Override
@@ -80,17 +88,18 @@ class DrawerDialog extends AModuleDialog {
         var parent = views.findViewById(R.id.parent);
         parent.getBackground().setAlpha(25);
 
-        AndroidUtils.toggleableListener(parent, v -> dialog.toggleDrawer(), v -> {
-            buttonL.setImageResource(dialog.isDrawerVisible() ?
-                    R.drawable.arrow_down : R.drawable.arrow_right);
-            buttonR.setImageResource(dialog.isDrawerVisible() ?
-                    R.drawable.arrow_down : R.drawable.arrow_right);
-        });
+        parent.setOnClickListener(v -> setDrawerVisibility(!getActivity().isDrawerVisible()));
+        setDrawerVisibility(false);
+    }
+
+    public void setDrawerVisibility(boolean visible) {
+        getActivity().setDrawerVisibility(visible);
+        buttonL.setImageResource(visible ? R.drawable.arrow_down : R.drawable.arrow_right);
+        buttonR.setImageResource(visible ? R.drawable.arrow_down : R.drawable.arrow_right);
     }
 
     @Override
-    public void onFinishUrl(UrlData urlData) {
-        setVisibility(dialog.anyDrawerChildVisible());
+    public void onFinishUrl() {
+        setVisibility(getActivity().anyDrawerChildVisible());
     }
-
 }

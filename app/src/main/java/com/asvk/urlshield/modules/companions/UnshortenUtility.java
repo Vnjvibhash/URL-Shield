@@ -1,8 +1,8 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2026. All rights reserved Ⓒ 2026 http://vivekajee.in/
- *   Last modified: 04/09/26, 9:47 am
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -15,7 +15,9 @@
 
 package com.asvk.urlshield.modules.companions;
 
-import com.asvk.urlshield.utilities.methods.StreamUtils;
+import static com.asvk.urlshield.utilities.methods.JavaUtils.sUTF_8;
+
+import com.asvk.urlshield.utilities.methods.HttpUtils;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -24,59 +26,37 @@ import java.io.IOException;
 import java.net.URLEncoder;
 import java.util.Map;
 
-/**
- * Unshorten logic extracted and supporting API Token authentication.
- */
+/** Unshorten logic extracted from main class. */
 public class UnshortenUtility {
-
-    public static class UnshortenResult {
-        private final boolean success;
-        private final String error;
-        private final String finalUrl;
-        private final int remainingCalls;
-        private final int usageLimit;
-
-        public UnshortenResult(boolean success, String error, String finalUrl, int remainingCalls, int usageLimit) {
-            this.success = success;
-            this.error = error;
-            this.finalUrl = finalUrl;
-            this.remainingCalls = remainingCalls;
-            this.usageLimit = usageLimit;
-        }
-
-        public boolean success() { return success; }
-        public String error() { return error; }
-        public String finalUrl() { return finalUrl; }
-        public int remainingCalls() { return remainingCalls; }
-        public int usageLimit() { return usageLimit; }
+    public record UnshortenResult(
+            boolean success,
+            String error,
+            String finalUrl,
+            int remainingCalls,
+            int usageLimit
+    ) {
     }
 
-    /** Calls the unshorten api to unshorten [url]. Can be authenticated ([token]!=null) or not */
+    /** Calls the unshorten api to unshorten [url]. Can be authenticated or unauthenticated. */
     public static UnshortenResult unshort(String url, String token) throws IOException, JSONException {
-        boolean hasToken = token != null && !token.trim().isEmpty();
-        String encodedUrl = URLEncoder.encode(url, "UTF-8");
+        var response = new JSONObject(token.isEmpty()
+                ? HttpUtils.readFromUrl("https://unshorten.me/json/" + URLEncoder.encode(url, sUTF_8))
+                : HttpUtils.readFromUrl("https://unshorten.me/api/v2/unshorten?url=" + URLEncoder.encode(url, sUTF_8), Map.of(
+                "Content-Type", "application/json",
+                "Authorization", "Token " + token)).second
+        );
 
-        var responseString = hasToken
-                ? StreamUtils.readFromUrl("https://unshorten.me/api/v2/unshorten?url=" + encodedUrl, Map.of(
-                        "Content-Type", "application/json",
-                        "Authorization", "Token " + token.trim()))
-                : StreamUtils.readFromUrl("https://unshorten.me/json/" + encodedUrl);
-
-        var response = new JSONObject(responseString);
-
-        var finalUrl = response.optString(hasToken ? "unshortened_url" : "resolved_url", url);
+        var finalUrl = response.getString(token.isEmpty() ? "resolved_url" : "unshortened_url");
         var usageCount = Integer.parseInt(response.optString("usage_count", "0"));
-        int usageLimit = 10; // documented but hardcoded
+        int usageLimit = 10;
         int remainingCalls = usageLimit - usageCount;
         var error = response.optString("error", response.toString());
-        var success = response.optBoolean("success", true);
+        var success = response.getBoolean("success");
 
-        // remaining_calls is not documented, but if it's present use it and replace the hardcoded usage_limit
         try {
             remainingCalls = Integer.parseInt(response.optString("remaining_calls", ""));
             usageLimit = usageCount + remainingCalls;
         } catch (NumberFormatException ignore) {
-            // not present, ignore
         }
 
         return new UnshortenResult(

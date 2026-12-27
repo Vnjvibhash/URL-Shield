@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Since API 24 only the system CA store is trusted by default, which breaks connections through
+self-signed or corporate (MDM-installed) certificate authorities. Trusting the user store too
+restores that.
+
+Note that cleartextTrafficPermitted must be repeated here: the manifest usesCleartextTraffic
+attribute is ignored on API 24+ once this config exists, and the default for targetSdk 28+ is false.
+-->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config
+        cleartextTrafficPermitted="true"
+        tools:ignore="InsecureBaseConfiguration">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates
+                src="user"
+                tools:ignore="AcceptsUserCertificates" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

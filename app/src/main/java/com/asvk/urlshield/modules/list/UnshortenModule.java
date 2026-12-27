@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 2/29/24, 1:59 PM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -15,7 +15,11 @@
 
 package com.asvk.urlshield.modules.list;
 
+import static com.asvk.urlshield.utilities.methods.AndroidUtils.MARKER;
+import static com.asvk.urlshield.utilities.methods.AndroidUtils.getStringWithPlaceholder;
+
 import android.content.Context;
+import android.text.method.LinkMovementMethod;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
@@ -27,25 +31,27 @@ import com.asvk.urlshield.dialogs.MainDialog;
 import com.asvk.urlshield.modules.AModuleConfig;
 import com.asvk.urlshield.modules.AModuleData;
 import com.asvk.urlshield.modules.AModuleDialog;
+import com.asvk.urlshield.modules.AutomationRules;
 import com.asvk.urlshield.modules.companions.UnshortenUtility;
 import com.asvk.urlshield.url.UrlData;
-import com.asvk.urlshield.utilities.generics.GenericPref;
+import com.asvk.urlshield.utilities.generics.GenericPref.StringPref;
 import com.asvk.urlshield.utilities.methods.AndroidUtils;
 
 import org.json.JSONException;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Objects;
 
 /**
- * Module to Unshort links by using https://unshorten.me/
+ * Module to unshort links using https://unshorten.me/
  */
 public class UnshortenModule extends AModuleData {
 
     public static final String PREF = "unshorten_token";
 
-    static GenericPref.Str TOKEN_PREF(Context cntx) {
-        return new GenericPref.Str(PREF, "", cntx);
+    public static StringPref TOKEN_PREF(Context cntx) {
+        return new StringPref(PREF, "", cntx);
     }
 
     @Override
@@ -67,11 +73,17 @@ public class UnshortenModule extends AModuleData {
     public AModuleConfig getConfig(ModulesActivity cntx) {
         return new UnshortenConfig(cntx);
     }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<AutomationRules.Automation<AModuleDialog>> getAutomations() {
+        return (List<AutomationRules.Automation<AModuleDialog>>) (List<?>) UnshortenDialog.AUTOMATIONS;
+    }
 }
 
 class UnshortenConfig extends AModuleConfig {
 
-    final GenericPref.Str token;
+    final StringPref token;
 
     public UnshortenConfig(ModulesActivity cntx) {
         super(cntx);
@@ -85,16 +97,21 @@ class UnshortenConfig extends AModuleConfig {
 
     @Override
     public void onInitialize(View views) {
-        views.<TextView>findViewById(R.id.label).setText(R.string.mUnshort_desc);
+        views.<TextView>findViewById(R.id.label).setText(getStringWithPlaceholder(getActivity(), R.string.mUnshort_desc, R.string.unshorten_url));
         token.attachToEditText(views.findViewById(R.id.token));
     }
 }
 
 class UnshortenDialog extends AModuleDialog {
 
+    static final List<AutomationRules.Automation<UnshortenDialog>> AUTOMATIONS = List.of(
+            new AutomationRules.Automation<>("unshort", R.string.auto_unshort, dialog ->
+                    dialog.unshort(dialog.getUrlData().disableUpdates))
+    );
+
     private Button unshort;
     private TextView info;
-    private final GenericPref.Str token;
+    private final StringPref token;
 
     private Thread thread = null;
 
@@ -112,14 +129,14 @@ class UnshortenDialog extends AModuleDialog {
     public void onInitialize(View views) {
         unshort = views.findViewById(R.id.button);
         unshort.setText(R.string.mUnshort_unshort);
-        unshort.setOnClickListener(v -> unshort());
+        unshort.setOnClickListener(v -> unshort(false));
 
         info = views.findViewById(R.id.text);
+        info.setMovementMethod(LinkMovementMethod.getInstance());
     }
 
     @Override
     public void onPrepareUrl(UrlData urlData) {
-        // cancel previous check if pending
         if (thread != null) {
             thread.interrupt();
             thread = null;
@@ -128,72 +145,59 @@ class UnshortenDialog extends AModuleDialog {
 
     @Override
     public void onDisplayUrl(UrlData urlData) {
-        // reset all
         unshort.setEnabled(true);
         info.setText("");
         AndroidUtils.clearRoundedColor(info);
     }
 
-    /**
-     * Unshorts the current url
-     */
-    private void unshort() {
-        // disable button and run in background
+    private void unshort(boolean disableUpdates) {
         unshort.setEnabled(false);
         info.setText(R.string.mUnshort_checking);
         AndroidUtils.clearRoundedColor(info);
 
-        thread = new Thread(this::_check);
+        thread = new Thread(() -> _check(disableUpdates));
         thread.start();
     }
 
-    private void _check() {
+    private void _check(boolean disableUpdates) {
         try {
             UnshortenUtility.UnshortenResult result = UnshortenUtility.unshort(getUrl(), token.get());
 
-            // exit if was canceled
             if (Thread.currentThread().isInterrupted()) {
                 Log.d("THREAD", "Interrupted");
                 return;
             }
 
             if (!result.success()) {
-                // server error, maybe too many checks
                 getActivity().runOnUiThread(() -> {
                     info.setText(getActivity().getString(R.string.mUnshort_error, result.error()));
                     AndroidUtils.setRoundedColor(R.color.warning, info);
-                    // allow retries
                     unshort.setEnabled(true);
                 });
             } else if (Objects.equals(result.finalUrl(), getUrl())) {
-                // same, nothing to replace
                 getActivity().runOnUiThread(() -> {
-                    var pending = result.remainingCalls() <= result.usageLimit() / 2
-                            ? " (" + getActivity().getString(R.string.mUnshort_pending, result.remainingCalls(), result.usageLimit()) + ")"
-                            : "";
-                    info.setText(getActivity().getString(R.string.mUnshort_notFound) + pending);
+                    info.setText(getActivity().getString(R.string.mUnshort_notFound));
+                    if (result.remainingCalls() <= result.usageLimit() / 2)
+                        info.append(" (" + getActivity().getString(R.string.mUnshort_pending, result.remainingCalls(), result.usageLimit()) + ")");
                     AndroidUtils.clearRoundedColor(info);
                 });
             } else {
-                // correct, replace
                 getActivity().runOnUiThread(() -> {
-                    setUrl(new UrlData(result.finalUrl()).dontTriggerOwn());
+                    if (!disableUpdates) {
+                        unshortTo(result.finalUrl());
+                    } else {
+                        info.setText(AndroidUtils.underlineUrl(getActivity().getString(R.string.mUnshort_to, MARKER), result.finalUrl(), this::unshortTo));
+                    }
 
-                    var pending = result.remainingCalls() <= result.usageLimit() / 2
-                            ? " (" + getActivity().getString(R.string.mUnshort_pending, result.remainingCalls(), result.usageLimit()) + ")"
-                            : "";
-                    info.setText(getActivity().getString(R.string.mUnshort_ok) + pending);
-                    AndroidUtils.setRoundedColor(R.color.good, info);
-                    // a short url can redirect to another short url
+                    if (result.remainingCalls() <= result.usageLimit() / 2)
+                        info.append(" (" + getActivity().getString(R.string.mUnshort_pending, result.remainingCalls(), result.usageLimit()) + ")");
+
                     unshort.setEnabled(true);
                 });
             }
-
         } catch (IOException | JSONException e) {
-            // internal error
-            e.printStackTrace();
+            AndroidUtils.assertError("Unable to unshorten url", e);
 
-            // exit if was canceled
             if (Thread.currentThread().isInterrupted()) {
                 Log.d("THREAD", "Interrupted");
                 return;
@@ -205,5 +209,11 @@ class UnshortenDialog extends AModuleDialog {
                 unshort.setEnabled(true);
             });
         }
+    }
+
+    private void unshortTo(String url) {
+        setUrl(new UrlData(url).dontTriggerOwn());
+        info.setText(getActivity().getString(R.string.mUnshort_ok));
+        AndroidUtils.setRoundedColor(R.color.good, info);
     }
 }

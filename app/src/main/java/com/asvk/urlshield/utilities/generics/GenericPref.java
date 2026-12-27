@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 2/29/24, 1:59 PM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -18,15 +18,20 @@ package com.asvk.urlshield.utilities.generics;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.text.Editable;
+import android.util.Pair;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.Switch;
+import android.widget.TextView;
 
 import com.asvk.urlshield.utilities.Enums;
-import com.asvk.urlshield.utilities.methods.JavaUtils;
+import com.asvk.urlshield.utilities.methods.JavaUtils.Consumer;
+import com.asvk.urlshield.utilities.methods.JavaUtils.Function;
+import com.asvk.urlshield.utilities.methods.JavaUtils.UnaryOperator;
 import com.asvk.urlshield.utilities.wrappers.DefaultTextWatcher;
 
 import java.util.ArrayList;
@@ -41,19 +46,18 @@ import java.util.Objects;
  */
 public abstract class GenericPref<T> {
 
-    /**
-     * android sharedprefs
-     */
-    protected SharedPreferences prefs;
+    /** Returns the sharedPrefs used by everything in the app */
+    public static SharedPreferences getPrefs(Context cntx) {
+        return cntx.getSharedPreferences(cntx.getPackageName(), Context.MODE_PRIVATE);
+    }
 
-    /**
-     * this preference name
-     */
+    /** android sharedprefs */
+    protected final SharedPreferences prefs;
+
+    /** this preference name */
     protected final String prefName;
 
-    /**
-     * This preference default value
-     */
+    /** This preference default value */
     public final T defaultValue;
 
     /**
@@ -65,12 +69,10 @@ public abstract class GenericPref<T> {
     public GenericPref(String prefName, T defaultValue, Context cntx) {
         this.prefName = prefName;
         this.defaultValue = defaultValue;
-        prefs = cntx.getSharedPreferences(cntx.getPackageName(), Context.MODE_PRIVATE);
+        prefs = getPrefs(cntx);
     }
 
-    /**
-     * @return the value of this preference
-     */
+    /** @return the value of this preference */
     public abstract T get();
 
     /**
@@ -87,31 +89,53 @@ public abstract class GenericPref<T> {
         }
     }
 
-    /**
-     * Sets a [value] for this preference.
-     */
+    /** Sets a [value] for this preference. */
     protected abstract void save(T value);
 
-    /**
-     * Clears this preference value
-     */
+    /** Clears this preference value */
     public void clear() {
         prefs.edit().remove(prefName).apply();
     }
-
 
     @Override
     public String toString() {
         return prefName + " = " + get();
     }
 
+    /**
+     * Attaches this value to a seekBar+label.
+     * pref2seekBar must map a pref->(seekBar,label) and seekBar2pref from seekBar->pref.
+     */
+    public void attachToSeekBar(SeekBar seekBar, TextView label, Function<T, Pair<Integer, String>> pref2seekBar, Function<Integer, T> seekBar2pref) {
+        var valueLabel = pref2seekBar.apply(get());
+        seekBar.setProgress(valueLabel.first);
+        label.setText(valueLabel.second);
+
+        seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                set(seekBar2pref.apply(progress));
+
+                var updatedLabel = pref2seekBar.apply(get());
+                seekBar.setProgress(updatedLabel.first);
+                label.setText(updatedLabel.second);
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+            }
+        });
+    }
+
     // ------------------- Implementations -------------------
 
-    /**
-     * An Int preference
-     */
-    static public class Int extends GenericPref<Integer> {
-        public Int(String prefName, Integer defaultValue, Context cntx) {
+    /** An Int preference */
+    public static class IntPref extends GenericPref<Integer> {
+        public IntPref(String prefName, Integer defaultValue, Context cntx) {
             super(prefName, defaultValue, cntx);
         }
 
@@ -135,15 +159,13 @@ public abstract class GenericPref<T> {
                 @Override
                 public void afterTextChanged(Editable s) {
                     try {
-                        // empty -> set empty
                         if (s.length() == 0) set(empty);
                         else {
                             var value = Integer.parseInt(s.toString());
-                            if (value == empty) s.clear(); // empty input -> clear
+                            if (value == empty) s.clear();
                             set(value);
                         }
                     } catch (NumberFormatException e) {
-                        // shouldn't be possible, but just in case
                         s.clear();
                         s.append(get() == empty ? "" : get().toString());
                     }
@@ -152,11 +174,9 @@ public abstract class GenericPref<T> {
         }
     }
 
-    /**
-     * A Long preference
-     */
-    static public class Lng extends GenericPref<Long> {
-        public Lng(String prefName, Long defaultValue, Context cntx) {
+    /** A Long preference */
+    public static class LongPref extends GenericPref<Long> {
+        public LongPref(String prefName, Long defaultValue, Context cntx) {
             super(prefName, defaultValue, cntx);
         }
 
@@ -171,11 +191,26 @@ public abstract class GenericPref<T> {
         }
     }
 
-    /**
-     * A boolean preference
-     */
-    static public class Bool extends GenericPref<Boolean> {
-        public Bool(String prefName, Boolean defaultValue, Context cntx) {
+    /** A Float preference */
+    public static class FloatPref extends GenericPref<Float> {
+        public FloatPref(String prefName, Float defaultValue, Context cntx) {
+            super(prefName, defaultValue, cntx);
+        }
+
+        @Override
+        public Float get() {
+            return prefs.getFloat(prefName, defaultValue);
+        }
+
+        @Override
+        protected void save(Float value) {
+            prefs.edit().putFloat(prefName, value).apply();
+        }
+    }
+
+    /** A boolean preference */
+    public static class BoolPref extends GenericPref<Boolean> {
+        public BoolPref(String prefName, Boolean defaultValue, Context cntx) {
             super(prefName, defaultValue, cntx);
         }
 
@@ -189,27 +224,21 @@ public abstract class GenericPref<T> {
             prefs.edit().putBoolean(prefName, value).apply();
         }
 
-        /**
-         * This switch will be set to the pref value, and when the switch changes the value will too
-         */
+        /** This switch will be set to the pref value, and when the switch changes the value will too */
         public void attachToSwitch(Switch vSwitch) {
             vSwitch.setChecked(get());
             vSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> set(isChecked));
         }
 
-        /**
-         * Toggles this setting
-         */
+        /** Toggles this setting */
         public void toggle() {
             set(!get());
         }
     }
 
-    /**
-     * A string preference
-     */
-    static public class Str extends GenericPref<String> {
-        public Str(String prefName, String defaultValue, Context cntx) {
+    /** A string preference */
+    public static class StringPref extends GenericPref<String> {
+        public StringPref(String prefName, String defaultValue, Context cntx) {
             super(prefName, defaultValue, cntx);
         }
 
@@ -223,24 +252,13 @@ public abstract class GenericPref<T> {
             prefs.edit().putString(prefName, value).apply();
         }
 
-        /**
-         * Adds the value to the existing content
-         */
-        public void add(String value) {
-            set(get() + value);
-        }
-
-        /**
-         * This editText will be set to the pref value, and when the editText changes the value will too
-         */
+        /** This editText will be set to the pref value, and when the editText changes the value will too */
         public void attachToEditText(EditText editText) {
             this.attachToEditText(editText, str -> str, str -> str);
         }
 
-        /**
-         * This editText will be set to the pref value modified by loadMod, and when the editText changes the value will be modified by storeMod and saved
-         */
-        public void attachToEditText(EditText editText, JavaUtils.UnaryOperator<String> loadMod, JavaUtils.UnaryOperator<String> storeMod) {
+        /** This editText will be set to the pref value modified by loadMod, and when the editText changes the value will be modified by storeMod and saved */
+        public void attachToEditText(EditText editText, UnaryOperator<String> loadMod, UnaryOperator<String> storeMod) {
             editText.setText(loadMod.apply(get()));
             editText.addTextChangedListener(new DefaultTextWatcher() {
                 @Override
@@ -251,22 +269,21 @@ public abstract class GenericPref<T> {
         }
     }
 
-
     /**
      * A list of strings preference.
-     * Saved as string concatenated with separator
-     * Optionally limit the number of entries
+     * Saved as string concatenated with separator.
+     * Optionally limit the number of entries.
      */
-    static public class LstStr extends GenericPref<List<String>> {
+    public static class ListStringPref extends GenericPref<List<String>> {
 
         final String separator;
         final int limit;
 
-        public LstStr(String prefName, String separator, List<String> defaultValue, Context cntx) {
+        public ListStringPref(String prefName, String separator, List<String> defaultValue, Context cntx) {
             this(prefName, separator, 0, defaultValue, cntx);
         }
 
-        public LstStr(String prefName, String separator, int limit, List<String> defaultValue, Context cntx) {
+        public ListStringPref(String prefName, String separator, int limit, List<String> defaultValue, Context cntx) {
             super(prefName, defaultValue, cntx);
             this.separator = separator;
             this.limit = limit;
@@ -298,13 +315,11 @@ public abstract class GenericPref<T> {
         }
     }
 
-    /**
-     * A list of options (enumeration) preference
-     */
-    static public class Enumeration<T extends Enum<T> & Enums.IdEnum & Enums.StringEnum> extends GenericPref<T> {
+    /** A list of options (enumeration) preference */
+    public static class EnumerationPref<T extends Enum<T> & Enums.IdEnum & Enums.StringEnum> extends GenericPref<T> {
         private final Class<T> type;
 
-        public Enumeration(String prefName, T defaultValue, Class<T> type, Context cntx) {
+        public EnumerationPref(String prefName, T defaultValue, Class<T> type, Context cntx) {
             super(prefName, defaultValue, cntx);
             this.type = type;
         }
@@ -327,8 +342,7 @@ public abstract class GenericPref<T> {
          * Populate a spinner with this preference
          * if listener is not null, it will be called each time the spinner changes value
          */
-        public void attachToSpinner(Spinner spinner, JavaUtils.Consumer<T> listener) {
-            // Put elements in the spinner
+        public void attachToSpinner(Spinner spinner, Consumer<T> listener) {
             T[] values = type.getEnumConstants();
             List<String> names = new ArrayList<>(values.length);
             for (T value : values) {
@@ -342,17 +356,14 @@ public abstract class GenericPref<T> {
             adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
             spinner.setAdapter(adapter);
 
-            // select current option
             T selection = get();
             for (int i = 0; i < values.length; i++) {
                 if (values[i] == selection) spinner.setSelection(i);
             }
 
-            // add listener to auto-change it
             spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                 @Override
                 public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
-                    // set+notify if changed
                     if (get() != values[i]) {
                         set(values[i]);
                         if (listener != null) listener.accept(values[i]);
@@ -364,6 +375,5 @@ public abstract class GenericPref<T> {
                 }
             });
         }
-
     }
 }

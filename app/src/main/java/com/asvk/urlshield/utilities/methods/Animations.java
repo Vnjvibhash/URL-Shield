@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 2/29/24, 1:59 PM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -16,28 +16,37 @@
 package com.asvk.urlshield.utilities.methods;
 
 import android.animation.LayoutTransition;
-import android.os.Build;
+import android.app.Activity;
+import android.content.Context;
 import android.view.View;
 import android.view.ViewGroup;
 
-/**
- * Animations-related functionality
- */
+import com.asvk.urlshield.utilities.generics.GenericPref.BoolPref;
+
+/** Animations-related functionality */
 public interface Animations {
-    /**
-     * Enables animations for a specific view
-     */
-    static void enableAnimations(View view) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.JELLY_BEAN) return;
-        if (view instanceof ViewGroup) {
-            final LayoutTransition lt = ((ViewGroup) view).getLayoutTransition();
-            if (lt != null) {
-                lt.enableTransitionType(LayoutTransition.CHANGING);
-            } else {
-                AndroidUtils.assertError(view + " doesn't have a LayoutTransition");
-            }
-        } else {
-            AndroidUtils.assertError(view + " isn't a ViewGroup");
+
+    static BoolPref ANIMATIONS(Context cntx) {
+        return new BoolPref("animations", true, cntx);
+    }
+
+    /** Enables animations on all views from this activity */
+    static void enableAnimationsRecursively(Activity cntx) {
+        if (ANIMATIONS(cntx).get()) enableAnimationsRecursively(cntx.findViewById(android.R.id.content));
+    }
+
+    /** Enables animations from all views starting from this parent */
+    static void enableAnimationsRecursively(View parent) {
+        if (ANIMATIONS(parent.getContext()).get()) _enableAnimationsRecursively(parent);
+    }
+
+    static void _enableAnimationsRecursively(View view) {
+        if (view instanceof ViewGroup group) {
+            var lt = new LayoutTransition();
+            lt.enableTransitionType(LayoutTransition.CHANGING);
+            group.setLayoutTransition(lt);
+
+            for (var i = 0; i < group.getChildCount(); ++i) _enableAnimationsRecursively(group.getChildAt(i));
         }
     }
 }

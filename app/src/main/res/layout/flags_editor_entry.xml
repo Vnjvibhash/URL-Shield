@@ -31,16 +31,17 @@
 
     <TextView
         android:id="@+id/text"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:gravity="left|center_vertical" />
+        android:gravity="start|center_vertical" />
 
     <ImageButton
         android:id="@+id/show"
         style="?android:attr/buttonBarButtonStyle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:contentDescription="@string/mFlag_showDesc"
         android:minWidth="0dp"
         android:minHeight="0dp"
         android:src="@drawable/show" />

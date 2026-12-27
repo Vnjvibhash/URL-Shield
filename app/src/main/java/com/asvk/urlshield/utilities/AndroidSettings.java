@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 3/4/24, 5:19 PM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -21,124 +21,15 @@ import android.content.res.Configuration;
 import android.os.Build;
 import android.util.Log;
 
-import com.asvk.urlshield.BuildConfig;
 import com.asvk.urlshield.R;
-import com.asvk.urlshield.fragments.ActivityResultInjector;
-import com.asvk.urlshield.utilities.generics.GenericPref;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Locale;
+import com.asvk.urlshield.fragments.ResultCodeInjector;
+import com.asvk.urlshield.utilities.generics.GenericPref.EnumerationPref;
 
 public interface AndroidSettings {
 
-    /* ------------------- locale ------------------- */
-
-    /**
-     * The locale pref
-     */
-    static GenericPref.Str LOCALE_PREF(Context cntx) {
-        return new GenericPref.Str("locale", "", cntx);
-    }
-
-    /**
-     * Sets the locale to an activity
-     */
-    static void setLocale(Activity cntx) {
-        cntx.getResources().updateConfiguration(
-                getConfig(parseLocale(LOCALE_PREF(cntx).get())),
-                cntx.getResources().getDisplayMetrics()
-        );
-    }
-
-    /**
-     * Container for a locale with a given name
-     */
-    class AvailableLocale {
-        public final String tag;
-        public final Locale locale;
-        public final String name;
-
-        public AvailableLocale(String tag, Locale locale, String name) {
-            this.tag = tag;
-            this.locale = locale;
-            this.name = name;
-        }
-
-        public AvailableLocale(String name) {
-            this.tag = "";
-            this.locale = null;
-            this.name = name;
-        }
-
-        @Override
-        public String toString() {
-            return name + (tag.isEmpty() ? "" : " (" + tag + ")");
-        }
-    }
-
-    /**
-     * Returns the list of available/installed locales (plus a 'default' at the top)
-     */
-    static List<AvailableLocale> getLocales(Context cntx) {
-        // check each locale
-        var available = new ArrayList<AvailableLocale>();
-        for (var tag : BuildConfig.LOCALES) {
-            var locale = parseLocale(tag);
-
-            // check if available on this device (with split apks the device may not have the translation downloaded)
-            var localeName = getStringForLocale(R.string.locale, locale, cntx);
-            if (available.isEmpty() || !available.get(0).name.equals(localeName)) {
-                // either english (first one) or a translation exists
-                // note that translations may not exists because PlayStore only installs locales configured by the user
-                available.add(new AvailableLocale(tag, locale, localeName));
-            } else {
-                if (BuildConfig.DEBUG) Log.d("LOCALE", "Locale " + tag + " is not present");
-            }
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            Collections.sort(available, Comparator.comparing(AvailableLocale::toString));
-        }
-        available.add(0, new AvailableLocale(cntx.getString(R.string.deviceDefault)));
-        return available;
-    }
-
-    /**
-     * returns a specific string in a specific locale
-     */
-    static String getStringForLocale(int id, Locale locale, Context cntx) {
-        return cntx.createConfigurationContext(getConfig(locale)).getString(id);
-    }
-
-    /**
-     * returns a configuration object for the given locale
-     */
-    static Configuration getConfig(Locale locale) {
-        Configuration config = new Configuration();
-        config.setLocale(locale);
-        return config;
-    }
-
-    /**
-     * returns a locale for the given tag (language[-country[-variant]])
-     */
-    static Locale parseLocale(String locale) {
-        if (locale.isEmpty()) return null;
-        try {
-            var parts = locale.split("-");
-            return new Locale(parts[0], parts.length > 1 ? parts[1] : "", parts.length > 2 ? parts[2] : "");
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
     /* ------------------- day/light theme ------------------- */
 
-    /**
-     * The theme setting
-     */
+    /** The theme setting */
     enum Theme implements Enums.IdEnum, Enums.StringEnum {
         DEFAULT(0, R.string.deviceDefault),
         DARK(1, R.string.spin_darkTheme),
@@ -164,42 +55,28 @@ public interface AndroidSettings {
         }
     }
 
-    /**
-     * The theme pref
-     */
-    static GenericPref.Enumeration<Theme> THEME_PREF(Context cntx) {
-        return new GenericPref.Enumeration<>("dayNight", Theme.DEFAULT, Theme.class, cntx);
+    /** The theme pref */
+    static EnumerationPref<Theme> THEME_PREF(Context cntx) {
+        return new EnumerationPref<>("dayNight", Theme.DEFAULT, Theme.class, cntx);
     }
 
-    /**
-     * Sets the theme (light/dark mode) to an activity
-     */
+    /** Sets the theme (light/dark mode) to an activity */
     static void setTheme(Context activity, boolean dialog) {
-        int style;
-        switch (THEME_PREF(activity).get()) {
-            case DEFAULT:
-            default:
+        activity.setTheme(switch (THEME_PREF(activity).get()) {
+            case DEFAULT -> {
                 if (!dialog && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    // is dayNight different to manually choosing dark or light? no idea, but it exists so...
-                    style = R.style.ActivityThemeDayNight;
-                    break;
+                    yield R.style.ActivityThemeDayNight;
                 }
 
-                style = (activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_NO
-                        ? (dialog ? R.style.DialogThemeLight : R.style.ActivityThemeLight) // explicit light mode (uiMode=NIGHT_NO)
-                        : (dialog ? R.style.DialogThemeDark : R.style.ActivityThemeDark) // dark mode or device default
-                ;
-                break;
-            case DARK:
-                style = (dialog ? R.style.DialogThemeDark : R.style.ActivityThemeDark);
-                break;
-            case LIGHT:
-                style = (dialog ? R.style.DialogThemeLight : R.style.ActivityThemeLight);
-                break;
-        }
-
-        // set
-        activity.setTheme(style);
+                // explicit light mode (uiMode=NIGHT_NO) or dark mode/device default
+                if ((activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_NO)
+                    yield dialog ? R.style.DialogThemeLight : R.style.ActivityThemeLight;
+                else
+                    yield dialog ? R.style.DialogThemeDark : R.style.ActivityThemeDark;
+            }
+            case DARK -> dialog ? R.style.DialogThemeDark : R.style.ActivityThemeDark;
+            case LIGHT -> dialog ? R.style.DialogThemeLight : R.style.ActivityThemeLight;
+        });
     }
 
     /* ------------------- reloading ------------------- */
@@ -207,18 +84,14 @@ public interface AndroidSettings {
     String RELOAD_EXTRA = "reloaded";
     int RELOAD_RESULT_CODE = Activity.RESULT_FIRST_USER;
 
-    /**
-     * destroys and recreates the activity (to apply changes) and marks it
-     */
+    /** destroys and recreates the activity (to apply changes) and marks it */
     static void reload(Activity cntx) {
         Log.d("SETTINGS", "reloading");
         cntx.getIntent().putExtra(RELOAD_EXTRA, true); // keep data
         cntx.recreate();
     }
 
-    /**
-     * Returns true if the activity was reloaded (with {@link AndroidSettings#reload}) and clears the flag
-     */
+    /** Returns true if the activity was reloaded (with {@link AndroidSettings#reload}) and clears the flag */
     static boolean wasReloaded(Activity cntx) {
         var intent = cntx.getIntent();
         var reloaded = intent.getBooleanExtra(RELOAD_EXTRA, false);
@@ -226,22 +99,17 @@ public interface AndroidSettings {
         return reloaded;
     }
 
-    /**
-     * Registers an activity result to reload if the launched activity is marked as reloading using{@link AndroidSettings#markForReloading(Activity)}
-     */
-    static int registerForReloading(ActivityResultInjector activityResultInjector, Activity cntx) {
-        return activityResultInjector.register((resultCode, data) -> {
+    /** Registers an activity result to reload if the launched activity is marked as reloading using {@link AndroidSettings#markForReloading(Activity)} */
+    static int registerForReloading(ResultCodeInjector resultCodeInjector, Activity cntx) {
+        return resultCodeInjector.registerActivityResult((resultCode, data) -> {
             if (resultCode == RELOAD_RESULT_CODE) {
                 AndroidSettings.reload(cntx);
             }
         });
     }
 
-    /**
-     * Makes the activity that launched this one to reload, if registered with {@link AndroidSettings#registerForReloading(ActivityResultInjector, Activity)}
-     */
+    /** Makes the activity that launched this one to reload, if registered with {@link AndroidSettings#registerForReloading(ResultCodeInjector, Activity)} */
     static void markForReloading(Activity cntx) {
         cntx.setResult(RELOAD_RESULT_CODE);
     }
-
 }

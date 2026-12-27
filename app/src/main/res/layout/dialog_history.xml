@@ -24,9 +24,9 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
+        android:contentDescription="@string/mHist_first"
         android:minHeight="0dp"
-        android:src="@android:drawable/ic_media_rew"
-        android:tint="?attr/colorAccent" />
+        android:src="@drawable/first" />
 
     <ImageButton
         android:id="@+id/back"
@@ -34,9 +34,9 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
+        android:contentDescription="@string/mHist_back"
         android:minHeight="0dp"
-        android:src="@android:drawable/ic_media_previous"
-        android:tint="?attr/colorAccent" />
+        android:src="@drawable/back" />
 
     <ImageButton
         android:id="@+id/list"
@@ -44,9 +44,9 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
+        android:contentDescription="@string/mHist_list"
         android:minHeight="0dp"
-        android:src="@android:drawable/ic_menu_recent_history"
-        android:tint="?attr/colorAccent" />
+        android:src="@drawable/history" />
 
     <ImageButton
         android:id="@+id/forward"
@@ -54,9 +54,9 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
+        android:contentDescription="@string/mHist_forward"
         android:minHeight="0dp"
-        android:src="@android:drawable/ic_media_next"
-        android:tint="?attr/colorAccent" />
+        android:src="@drawable/next" />
 
     <ImageButton
         android:id="@+id/last"
@@ -64,8 +64,8 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
+        android:contentDescription="@string/mHist_last"
         android:minHeight="0dp"
-        android:src="@android:drawable/ic_media_ff"
-        android:tint="?attr/colorAccent" />
+        android:src="@drawable/last" />
 
 </LinearLayout>

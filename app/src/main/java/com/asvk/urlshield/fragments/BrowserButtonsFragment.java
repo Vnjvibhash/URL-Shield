@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 2/29/24, 1:59 PM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -15,7 +15,6 @@
 
 package com.asvk.urlshield.fragments;
 
-import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.role.RoleManager;
 import android.content.Intent;
@@ -30,14 +29,14 @@ import android.widget.Toast;
 import com.asvk.urlshield.R;
 import com.asvk.urlshield.utilities.methods.PackageUtils;
 
-public class BrowserButtonsFragment implements Fragment, ActivityResultInjector.Listener {
+public class BrowserButtonsFragment implements Fragment, ResultCodeInjector.ActivityResultListener {
     private final Activity cntx;
     private final int requestCode;
     private RoleManager roleManager;
 
-    public BrowserButtonsFragment(Activity cntx, ActivityResultInjector activityResultInjector) {
+    public BrowserButtonsFragment(Activity cntx, ResultCodeInjector resultCodeInjector) {
         this.cntx = cntx;
-        requestCode = activityResultInjector.register(this);
+        requestCode = resultCodeInjector.registerActivityResult(this);
     }
 
     @Override
@@ -50,11 +49,7 @@ public class BrowserButtonsFragment implements Fragment, ActivityResultInjector.
         configureBrowserButtons(views);
     }
 
-    // adapted from https://stackoverflow.com/a/74108806
-
-    /**
-     * hide buttons if not available
-     */
+    /** hide buttons if not available */
     private void configureBrowserButtons(View view) {
         Button b1 = view.findViewById(R.id.b1);
         Button b2 = view.findViewById(R.id.b2);
@@ -64,15 +59,12 @@ public class BrowserButtonsFragment implements Fragment, ActivityResultInjector.
         boolean hide = true;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             roleManager = cntx.getSystemService(RoleManager.class);
-            if (roleManager.isRoleAvailable(RoleManager.ROLE_BROWSER)) {
+            if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_BROWSER)) {
                 hide = false;
             }
         }
 
         if (hide) b1.setVisibility(View.GONE);
-
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N)
-            b2.setVisibility(View.GONE);
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S)
             b3.setVisibility(View.GONE);
@@ -83,13 +75,11 @@ public class BrowserButtonsFragment implements Fragment, ActivityResultInjector.
         b4.setOnClickListener(v -> openAppDetails());
     }
 
-
-    /**
-     * open a specific dialog to choose the browser
-     */
-    @TargetApi(Build.VERSION_CODES.Q)
+    /** open a specific dialog to choose the browser */
     public void chooseBrowserPopup() {
-        cntx.startActivityForResult(roleManager.createRequestRoleIntent(RoleManager.ROLE_BROWSER), requestCode);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && roleManager != null) {
+            cntx.startActivityForResult(roleManager.createRequestRoleIntent(RoleManager.ROLE_BROWSER), requestCode);
+        }
     }
 
     @Override
@@ -101,43 +91,28 @@ public class BrowserButtonsFragment implements Fragment, ActivityResultInjector.
         }
     }
 
-    /**
-     * Open android settings about the default browser
-     */
-    @TargetApi(Build.VERSION_CODES.N)
+    /** Open android settings about the default browser */
     public void openBrowserSettings() {
-        // open the settings
         Intent intent = new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS);
-        intent.putExtra(
-                ":settings:fragment_args_key",
-                "default_browser"
-        );
+        intent.putExtra(":settings:fragment_args_key", "default_browser");
         Bundle bundle = new Bundle();
         bundle.putString(":settings:fragment_args_key", "default_browser");
-        intent.putExtra(
-                ":settings:show_fragment_args",
-                bundle
-        );
+        intent.putExtra(":settings:show_fragment_args", bundle);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         PackageUtils.startActivity(intent, R.string.toast_noApp, cntx);
     }
 
-    // adapted from https://groups.google.com/g/androidscript/c/cLq7eiUVpig/m/RDraxFYQCgAJ
-
-    /**
-     * Open the android app settings to open links as default
-     */
-    @TargetApi(Build.VERSION_CODES.S)
+    /** Open the android app settings to open links as default */
     public void openAppLinks() {
-        PackageUtils.startActivity(new Intent(
-                Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS,
-                Uri.parse("package:" + cntx.getPackageName())
-        ), R.string.toast_noApp, cntx);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            PackageUtils.startActivity(new Intent(
+                    Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS,
+                    Uri.parse("package:" + cntx.getPackageName())
+            ), R.string.toast_noApp, cntx);
+        }
     }
 
-    /**
-     * Open the android app settings
-     */
+    /** Open the android app settings */
     public void openAppDetails() {
         PackageUtils.startActivity(new Intent(
                 Settings.ACTION_APPLICATION_DETAILS_SETTINGS,

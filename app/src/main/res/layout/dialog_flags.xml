@@ -15,6 +15,7 @@
   -->
 
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_gravity="center_vertical"
@@ -24,31 +25,27 @@
         android:id="@+id/shownFlags"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical" />
 
-    </LinearLayout>
-
-    <LinearLayout
+    <TextView
+        android:id="@+id/overflowButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="right|end|center_vertical"
-        android:orientation="horizontal">
+        android:drawableStart="@drawable/arrow_right"
+        android:drawableTint="?attr/colorAccent"
+        android:padding="@dimen/smallPadding"
+        android:text="@string/mFlag_all"
+        android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium" />
 
-        <EditText
-            android:id="@+id/search"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:hint="@android:string/search_go" />
-
-        <ImageView
-            android:id="@+id/overflowButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_margin="@dimen/smallPadding"
-            android:src="@drawable/arrow_down"
-            android:tint="?attr/colorAccent" />
-    </LinearLayout>
+    <EditText
+        android:id="@+id/search"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@android:string/search_go"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:visibility="gone"
+        tools:visibility="visible" />
 
     <LinearLayout
         android:id="@+id/hiddenFlags"

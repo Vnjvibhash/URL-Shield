@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 2/29/24, 1:59 PM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -15,60 +15,32 @@
 
 package com.asvk.urlshield.utilities.methods;
 
-import android.content.Context;
+import static com.asvk.urlshield.utilities.methods.JavaUtils.sUTF_8;
+
 import android.content.Intent;
 import android.net.Uri;
-import android.os.Parcelable;
-import android.widget.Toast;
 
-import com.asvk.urlshield.R;
+import com.asvk.urlshield.utilities.wrappers.IntentApp;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.net.URLDecoder;
 
-/**
- * Static utilities related to urls
- */
+/** Static utilities related to urls */
 public interface UrlUtils {
 
-    /**
-     * Returns an intent that will open the given url, with an optional package
-     *
-     * @param url         the url that will be opened
-     * @param packageName the package that will be opened, null to let android choose
-     * @return the converted intent
-     */
-    static Intent getViewIntent(String url, String packageName) {
-        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-        if (packageName != null) intent.setPackage(packageName);
+    /** Returns an intent that will open the given [url], with an optional [intentApp] */
+    static Intent getViewIntent(String url, IntentApp intentApp) {
+        var intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+        if (intentApp != null) intent.setComponent(intentApp.getComponent());
         return intent;
     }
 
-    /**
-     * Opens an url removing this app from the chooser
-     *
-     * @param url  url to open
-     * @param cntx base context
-     */
-    static void openUrlRemoveThis(String url, Context cntx) {
-
-        // get packages that can open the url
-        List<Intent> intents = new ArrayList<>();
-        for (String pack : PackageUtils.getOtherPackages(getViewIntent(url, null), cntx)) {
-            intents.add(getViewIntent(url, pack));
+    /** Calls URLDecoder.decode but returns the input string if the decoding failed */
+    static String decode(String string) {
+        try {
+            return URLDecoder.decode(string, sUTF_8);
+        } catch (Exception e) {
+            AndroidUtils.assertError("Unable to decode string", e);
+            return string;
         }
-
-        // check if none
-        if (intents.isEmpty()) {
-            Toast.makeText(cntx, R.string.toast_noBrowser, Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        // create chooser
-        Intent chooserIntent = Intent.createChooser(intents.remove(0), cntx.getString(R.string.title_choose));
-        chooserIntent.putExtra(Intent.EXTRA_INITIAL_INTENTS, intents.toArray(new Parcelable[0]));
-
-        // open
-        PackageUtils.startActivity(chooserIntent, R.string.toast_noBrowser, cntx);
     }
 }

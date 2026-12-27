@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 3/6/24, 3:24 AM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -21,82 +21,64 @@ import android.view.View;
 import android.widget.ImageButton;
 
 import com.asvk.urlshield.R;
-import com.asvk.urlshield.utilities.generics.GenericPref;
+import com.asvk.urlshield.utilities.generics.GenericPref.EnumerationPref;
 import com.asvk.urlshield.utilities.methods.AndroidUtils;
 
-/**
- * Manages the incognito feature
- */
+/** Manages the incognito feature */
 public class Incognito {
 
-    /**
-     * preference
-     */
-    public static GenericPref.Enumeration<OnOffConfig> PREF(Context cntx) {
-        return new GenericPref.Enumeration<>("open_incognito", OnOffConfig.AUTO, OnOffConfig.class, cntx);
+    public static final String FIREFOX_EXTRA = "private_browsing_mode";
+    public static final String CHROME_EXTRA = "androidx.browser.customtabs.extra.ENABLE_EPHEMERAL_BROWSING";
+
+    public static EnumerationPref<OnOffConfig> PREF(Context cntx) {
+        return new EnumerationPref<>("open_incognito", OnOffConfig.AUTO, OnOffConfig.class, cntx);
     }
 
-    private final GenericPref.Enumeration<OnOffConfig> pref;
+    private final EnumerationPref<OnOffConfig> pref;
     private boolean state = false;
+    private ImageButton button;
 
     public Incognito(Context cntx) {
         this.pref = PREF(cntx);
     }
 
-    /**
-     * Initialization from a given intent and a button to toggle
-     */
+    /** Initialization from a given intent and a button to toggle */
     public void initFrom(Intent intent, ImageButton button) {
-        // init state
-        boolean visible = switch (pref.get()) {
-            default -> {
-                // for Firefox
-                state = intent.getBooleanExtra("private_browsing_mode", false);
-                yield true;
-            }
-            case HIDDEN -> {
-                // for Firefox
-                state = intent.getBooleanExtra("private_browsing_mode", false);
-                yield false;
-            }
-            case DEFAULT_ON -> {
-                state = true;
-                yield true;
-            }
-            case DEFAULT_OFF -> {
-                state = false;
-                yield true;
-            }
-            case ALWAYS_ON -> {
-                state = true;
-                yield false;
-            }
-            case ALWAYS_OFF -> {
-                state = false;
-                yield false;
-            }
+        this.button = button;
+        state = switch (pref.get()) {
+            case DEFAULT_ON, ALWAYS_ON -> true;
+            case DEFAULT_OFF, ALWAYS_OFF -> false;
+            case HIDDEN, AUTO -> isIncognito(intent);
         };
 
-        // init button
+        boolean visible = switch (pref.get()) {
+            case ALWAYS_ON, ALWAYS_OFF, HIDDEN -> false;
+            case DEFAULT_ON, DEFAULT_OFF, AUTO -> true;
+        };
         if (visible) {
-            // show and configure
             button.setVisibility(View.VISIBLE);
             AndroidUtils.longTapForDescription(button);
-            AndroidUtils.toggleableListener(button,
-                    imageButton -> state = !state,
-                    v -> v.setImageResource(state ? R.drawable.incognito : R.drawable.no_incognito)
-            );
+            button.setOnClickListener(v1 -> setState(!state));
+            setState(state);
         } else {
-            // hide
             button.setVisibility(View.GONE);
         }
     }
 
-    /**
-     * applies the setting to a given intent
-     */
+    /** Sets the incognito state */
+    public void setState(boolean state) {
+        this.state = state;
+        button.setImageResource(state ? R.drawable.incognito : R.drawable.no_incognito);
+    }
+
+    /** applies the setting to a given intent */
     public void apply(Intent intent) {
-        // for Firefox
-        intent.putExtra("private_browsing_mode", state);
+        intent.putExtra(FIREFOX_EXTRA, state);
+        intent.putExtra(CHROME_EXTRA, state);
+    }
+
+    private boolean isIncognito(Intent intent) {
+        return intent.getBooleanExtra(FIREFOX_EXTRA, false)
+                || intent.getBooleanExtra(CHROME_EXTRA, false);
     }
 }

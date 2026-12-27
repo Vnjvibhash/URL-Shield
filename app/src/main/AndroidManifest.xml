@@ -30,27 +30,46 @@
     </queries>
 
     <application
+        android:name=".UrlShieldApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
         android:theme="@style/ActivityThemeDark"
-        android:usesCleartextTraffic="true"
-        tools:targetApi="m">
-        <activity android:name=".activities.TestActivity"/>
-        <activity android:name=".activities.AboutActivity" />
-        <activity android:name=".activities.ModulesActivity" />
-        <activity android:name=".activities.SettingsActivity" />
-        <activity android:name=".activities.TutorialActivity" />
+        android:usesCleartextTraffic="true">
+        <activity
+            android:name=".activities.TestActivity"
+            android:configChanges="orientation|screenSize"
+            android:label="@string/test" />
+        <activity
+            android:name=".activities.AboutActivity"
+            android:configChanges="orientation|screenSize" />
+        <activity
+            android:name=".activities.AutomationActivity"
+            android:configChanges="orientation|screenSize" />
+        <activity
+            android:name=".activities.ModulesActivity"
+            android:configChanges="orientation|screenSize" />
+        <activity
+            android:name=".activities.SettingsActivity"
+            android:configChanges="orientation|screenSize" />
+        <activity
+            android:name=".activities.TutorialActivity"
+            android:configChanges="orientation|screenSize" />
+        <activity
+            android:name=".activities.JsonEditorActivity"
+            android:configChanges="orientation|screenSize" />
         <activity
             android:name=".dialogs.MainDialog"
             android:clearTaskOnLaunch="true"
+            android:configChanges="orientation|screenSize"
             android:excludeFromRecents="true"
             android:exported="true"
             android:launchMode="singleInstance"
             android:noHistory="true"
-            android:theme="@android:style/Theme.DeviceDefault.Dialog"
-            android:windowSoftInputMode="adjustResize|stateHidden">
+            android:taskAffinity="com.asvk.urlshield.dialog"
+            android:theme="@android:style/Theme.DeviceDefault.Dialog">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
 
@@ -86,12 +105,72 @@
                 <data android:mimeType="text/plain" />
                 <data android:mimeType="application/xhtml+xml" />
             </intent-filter>
+
+            <!-- Commonly used libredirect URLs (browser interception, not verified App Links) -->
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <!-- Instagram -->
+                <data android:host="instagram.com" />
+                <data android:host="www.instagram.com" />
+                <data android:host="m.instagram.com" />
+
+                <!-- Twitter (X) -->
+                <data android:host="twitter.com" />
+                <data android:host="www.twitter.com" />
+                <data android:host="mobile.twitter.com" />
+                <data android:host="pic.twitter.com" />
+                <data android:host="x.com" />
+                <data android:host="www.x.com" />
+                <data android:host="mobile.x.com" />
+                <data android:host="pic.x.com" />
+
+                <!-- YouTube -->
+                <data android:host="www.youtube.com" />
+                <data android:host="m.youtube.com" />
+                <data android:host="youtube.com" />
+                <data android:host="youtu.be" />
+
+                <!-- Reddit -->
+                <data android:host="reddit.com" />
+                <data android:host="www.reddit.com" />
+                <data android:host="i.reddit.com" />
+                <data android:host="i.redd.it" />
+                <data android:host="old.reddit.com" />
+                <data android:host="preview.redd.it" />
+                <data android:host="*.reddit.com" />
+
+                <!-- TikTok -->
+                <data android:host="tiktok.com" />
+                <data android:host="www.tiktok.com" />
+                <data android:host="vm.tiktok.com" />
+                <data android:host="*.tiktok.com" />
+
+                <!-- Medium -->
+                <data android:host="www.medium.com" />
+                <data android:host="medium.com" />
+                <data android:host="*.medium.com" />
+
+                <!-- Wikipedia -->
+                <data android:host="wikipedia.org" />
+                <data android:host="www.wikipedia.org" />
+                <data android:host="*.wikipedia.org" />
+
+                <data android:pathPattern=".*" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
 
                 <category android:name="android.intent.category.DEFAULT" />
 
                 <data android:mimeType="text/plain" />
+                <data android:mimeType="text/html" />
+                <data android:mimeType="application/xhtml+xml" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -100,8 +179,23 @@
                 <category android:name="android.intent.category.APP_BROWSER" />
             </intent-filter>
         </activity>
+
+        <activity-alias
+            android:name=".processUrl"
+            android:exported="true"
+            android:label="@string/lbl_processUrl"
+            android:targetActivity=".dialogs.MainDialog">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
+
         <activity
             android:name=".activities.MainActivity"
+            android:configChanges="orientation|screenSize"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -121,6 +215,7 @@
             android:icon="@mipmap/clipboard_launcher"
             android:label="@string/shortcut_checkClipboard"
             android:launchMode="singleTask"
+            android:taskAffinity="com.asvk.urlshield.shortcuts"
             android:theme="@android:style/Theme.DeviceDefault.Dialog.NoActionBar">
             <intent-filter>
                 <action android:name="android.intent.action.CREATE_SHORTCUT" />
@@ -131,10 +226,28 @@
                 <action android:name="android.intent.action.VIEW" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".activities.BackupActivity"
+            android:configChanges="orientation|screenSize"
+            android:exported="true"
+            android:parentActivityName=".activities.SettingsActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:scheme="file" />
+                <data android:scheme="content" />
+                <data android:host="*" />
+                <data android:pathPattern=".*\\.ucbckp" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
 
         <service
             android:name=".services.CustomTabs"
-            android:exported="true">
+            android:exported="true"
+            tools:ignore="ExportedService">
             <intent-filter>
                 <action android:name="android.support.customtabs.action.CustomTabsService" />
             </intent-filter>

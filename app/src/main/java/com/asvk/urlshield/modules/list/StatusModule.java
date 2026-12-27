@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 2/29/24, 1:59 PM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -15,9 +15,10 @@
 
 package com.asvk.urlshield.modules.list;
 
+import static com.asvk.urlshield.utilities.methods.AndroidUtils.MARKER;
+
 import android.content.Context;
-import android.text.SpannableStringBuilder;
-import android.text.style.ClickableSpan;
+import android.text.method.LinkMovementMethod;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
@@ -29,29 +30,25 @@ import com.asvk.urlshield.dialogs.MainDialog;
 import com.asvk.urlshield.modules.AModuleConfig;
 import com.asvk.urlshield.modules.AModuleData;
 import com.asvk.urlshield.modules.AModuleDialog;
+import com.asvk.urlshield.modules.AutomationRules;
 import com.asvk.urlshield.url.UrlData;
-import com.asvk.urlshield.utilities.generics.GenericPref;
+import com.asvk.urlshield.utilities.generics.GenericPref.BoolPref;
 import com.asvk.urlshield.utilities.methods.AndroidUtils;
-import com.asvk.urlshield.utilities.methods.StreamUtils;
+import com.asvk.urlshield.utilities.methods.HttpUtils;
 
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.List;
 
 /**
- * A module that checks the page status code by performing a GET request
- * Allows checking for redirection
+ * A module that checks the page status code by performing a GET request.
  */
 public class StatusModule extends AModuleData {
 
-    public static GenericPref.Bool AUTOREDIR_PREF(Context cntx) {
-        return new GenericPref.Bool("statusCode_autoRedir", false, cntx);
+    public static BoolPref AUTOREDIR_PREF(Context cntx) {
+        return new BoolPref("statusCode_autoRedir", false, cntx);
     }
-
-    public static GenericPref.Str AUTOCHECK_PREF(Context cntx) {
-        return new GenericPref.Str("statusCode_autoCheck", "", cntx);
-    }
-
 
     @Override
     public String getId() {
@@ -72,6 +69,12 @@ public class StatusModule extends AModuleData {
     public AModuleConfig getConfig(ModulesActivity cntx) {
         return new StatusConfig(cntx);
     }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<AutomationRules.Automation<AModuleDialog>> getAutomations() {
+        return (List<AutomationRules.Automation<AModuleDialog>>) (List<?>) StatusDialog.AUTOMATIONS;
+    }
 }
 
 class StatusConfig extends AModuleConfig {
@@ -88,24 +91,24 @@ class StatusConfig extends AModuleConfig {
     @Override
     public void onInitialize(View views) {
         StatusModule.AUTOREDIR_PREF(getActivity()).attachToSwitch(views.findViewById(R.id.autoredirect));
-        StatusModule.AUTOCHECK_PREF(getActivity()).attachToEditText(views.findViewById(R.id.autoCheck));
     }
 }
 
 class StatusDialog extends AModuleDialog {
     private static final String PREVIOUS = "redirected.redirected";
 
+    static final List<AutomationRules.Automation<StatusDialog>> AUTOMATIONS = List.of(
+            new AutomationRules.Automation<>("checkStatus", R.string.auto_checkStatus, dialog ->
+                    dialog.check(dialog.getUrlData().disableUpdates))
+    );
 
     private Button check;
     private TextView previous;
     private TextView info;
     private TextView redirect;
 
-    private String redirectionUrl = null;
     private Thread thread = null;
-
-    private GenericPref.Bool autoRedir;
-    private GenericPref.Str autoCheck;
+    private BoolPref autoRedir;
 
     public StatusDialog(MainDialog dialog) {
         super(dialog);
@@ -121,7 +124,7 @@ class StatusDialog extends AModuleDialog {
         check = views.findViewById(R.id.check);
         check.setOnClickListener(v -> {
             AndroidUtils.setHideableText(previous, null);
-            check();
+            check(false);
         });
 
         previous = views.findViewById(R.id.previous);
@@ -130,21 +133,13 @@ class StatusDialog extends AModuleDialog {
         info = views.findViewById(R.id.info);
 
         redirect = views.findViewById(R.id.redirect);
-        redirect.setOnClickListener(v -> {
-            // replace url
-            if (redirectionUrl != null) {
-                setUrl(redirectionUrl);
-                redirectionUrl = null;
-            }
-        });
+        redirect.setMovementMethod(LinkMovementMethod.getInstance());
 
         autoRedir = StatusModule.AUTOREDIR_PREF(getActivity());
-        autoCheck = StatusModule.AUTOCHECK_PREF(getActivity());
     }
 
     @Override
     public void onPrepareUrl(UrlData urlData) {
-        // cancel previous check if pending
         if (thread != null) {
             thread.interrupt();
             thread = null;
@@ -153,84 +148,58 @@ class StatusDialog extends AModuleDialog {
 
     @Override
     public void onDisplayUrl(UrlData urlData) {
-        // reset all
         check.setEnabled(true);
         check.setText(R.string.mStatus_check);
         AndroidUtils.setHideableText(previous, urlData.getData(PREVIOUS));
         AndroidUtils.setHideableText(info, null);
-        redirectionUrl = null;
-        updateRedirect();
-
-        if (!urlData.disableUpdates && urlData.url.matches(autoCheck.get())) {
-            // autocheck
-            check();
-        }
+        updateRedirect(null);
     }
 
-    /**
-     * Starts the checking process
-     */
-    private void check() {
-        // disable button
+    private void check(boolean disableUpdates) {
         check.setEnabled(false);
         check.setText(R.string.mStatus_recheck);
         AndroidUtils.setHideableText(info, getActivity().getString(R.string.mStatus_checking));
-        redirectionUrl = null;
-        updateRedirect();
+        updateRedirect(null);
 
-        // check in background
-        thread = new Thread(this::_check);
+        thread = new Thread(() -> _check(disableUpdates));
         thread.start();
     }
 
-    /**
-     * Checks a redirect, in background
-     * https://stackoverflow.com/questions/1884230/urlconnection-doesnt-follow-redirect
-     */
-    private void _check() {
-        // get url
+    private void _check(boolean disableUpdates) {
         var url = getUrl();
         Log.d("STATUS", "Checking: " + url);
         String message;
+        String redirectionUrl = null;
 
         HttpURLConnection conn = null;
         try {
-            // perform GET to the url
             conn = (HttpURLConnection) new URL(url).openConnection();
-            conn.setInstanceFollowRedirects(false);   // Make the logic below easier to detect redirections
-            conn.setConnectTimeout(StreamUtils.CONNECT_TIMEOUT);
+            conn.setInstanceFollowRedirects(false);
+            conn.setConnectTimeout(HttpUtils.CONNECT_TIMEOUT);
             var responseCode = conn.getResponseCode();
             Log.d("RESPONSE_CODE", url + ": " + responseCode);
 
-            // prepare message
             message = null;
             var codesArray = getActivity().getResources().getStringArray(R.array.mStatus_codes);
             for (var s : codesArray) {
                 if (s.startsWith(String.valueOf(responseCode))) {
-                    // known status code
                     message = s;
                     break;
                 }
             }
             if (message == null) {
-                // unknown status code
                 message = getActivity().getString(R.string.mStatus_unknownCode, responseCode);
             }
 
-            // redirection
             var location = conn.getHeaderField("Location");
             if (location != null) {
-                // this should be removed, the uri needs to be kept encoded
-                // location = URLDecoder.decode(location, "UTF-8");
-                redirectionUrl = new URL(new URL(url), location).toExternalForm(); // Deal with relative URLs
+                redirectionUrl = new URL(new URL(url), location).toExternalForm();
             }
         } catch (IOException e) {
-            // io error
-            e.printStackTrace();
+            AndroidUtils.assertError("Network error while checking url", e);
             message = getActivity().getString(R.string.mStatus_ioerror, e.getMessage());
         } catch (Exception e) {
-            // other error
-            e.printStackTrace();
+            AndroidUtils.assertError("Unknown exception while checking url", e);
             message = getActivity().getString(R.string.mStatus_error, e.getMessage());
         } finally {
             if (conn != null) {
@@ -238,61 +207,33 @@ class StatusDialog extends AModuleDialog {
             }
         }
 
-        // exit if was canceled
         if (Thread.currentThread().isInterrupted()) {
             Log.d("THREAD", "Interrupted");
             return;
         }
 
-        // notify
-        final var finalMessage = message;
+        var finalMessage = message;
+        var finalRedirectionUrl = redirectionUrl;
         getActivity().runOnUiThread(() -> {
             info.setText(finalMessage);
             check.setEnabled(true);
 
-            if (autoRedir.get() && redirectionUrl != null) {
-                // autoredirect, replace url
+            if (!disableUpdates && autoRedir.get() && finalRedirectionUrl != null) {
                 var previousMessage = previous.getText().toString() + (previous.length() == 0 ? "" : "\n") + "--> " + finalMessage;
-                setUrl(new UrlData(redirectionUrl).putData(PREVIOUS, previousMessage));
-                redirectionUrl = null;
+                setUrl(new UrlData(finalRedirectionUrl).putData(PREVIOUS, previousMessage));
             } else {
-                updateRedirect();
+                updateRedirect(finalRedirectionUrl);
             }
-
         });
     }
 
-    /**
-     * Updates the redirect textview based on the redirect variable
-     */
-    private void updateRedirect() {
+    private void updateRedirect(String redirectionUrl) {
         if (redirectionUrl == null) {
             AndroidUtils.setHideableText(redirect, null);
             return;
         }
 
-        // this code sets the redirect text to "Redirects to _{redirectionUrl}_" with url underscored.
-        // it does so by using a marker to underline exactly the parameter (wherever it is) and later replace it with the final url
-        // all underlined looks bad, and auto-underline may not work with some malformed urls
-
-        // "Redirects to %s" -> "Redirects to {marker}"
-        var marker = "%S%";
-        var string = getActivity().getString(R.string.mStatus_redir, marker);
-
-        // "Redirects to {marker}" -> "Redirects to _{marker}_"
-        var start = string.indexOf(marker);
-        var end = start + marker.length();
-        SpannableStringBuilder text = new SpannableStringBuilder(string);
-        text.setSpan(new ClickableSpan() {
-            @Override
-            public void onClick(View ignored) {
-                // do nothing, the whole view is clickable
-            }
-        }, start, end, 0);
-
-        // "Redirects to _{marker}_" -> "Redirects to _{redirectionUrl}_"
-        text.replace(start, end, redirectionUrl);
-
+        var text = AndroidUtils.underlineUrl(getActivity().getString(R.string.mStatus_redir, MARKER), redirectionUrl, this::setUrl);
         AndroidUtils.setHideableText(redirect, text);
     }
 }

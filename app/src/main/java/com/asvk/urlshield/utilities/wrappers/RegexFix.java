@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 2/29/24, 1:59 PM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -20,53 +20,41 @@ import android.os.Build;
 import android.view.View;
 import android.widget.Switch;
 
-import com.asvk.urlshield.utilities.generics.GenericPref;
+import com.asvk.urlshield.utilities.generics.GenericPref.BoolPref;
 
 import java.util.regex.Matcher;
 
 /**
  * On Android 10 and under, optional groups may yield a "null" in the replacement output instead of an empty string.
- * Therefore, we just copy the implementation from a newer version of Android
- * https://github.com/vnjvibhash/URL-Shield/issues/237
+ * Therefore, we copy the fixed implementation from Android 13 when needed.
  */
 public class RegexFix {
 
-    /**
-     * Android 11 and up have already the fix, disable in those cases
-     */
+    /** Android 11 and up already have the fix */
     public static final boolean IS_ANDROID_FIXED = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R;
 
-    private final GenericPref.Bool pttrn_regexfix;
+    private final BoolPref pttrn_regexfix;
 
     public RegexFix(Context cntx) {
-        // fix enabled by default
-        pttrn_regexfix = new GenericPref.Bool("pttrn_regexfix", true, cntx);
+        pttrn_regexfix = new BoolPref("pttrn_regexfix", true, cntx);
     }
 
-    /**
-     * Attach the setting to a given switch view (or disabled if not needed)
-     */
+    /** Attach the setting to a given switch view (or hide if not needed) */
     public static void attachSetting(Switch view) {
         if (IS_ANDROID_FIXED) {
-            // hide, already native
             view.setVisibility(View.GONE);
         } else {
-            // show, required
             new RegexFix(view.getContext()).pttrn_regexfix.attachToSwitch(view);
             view.setVisibility(View.VISIBLE);
         }
     }
 
-    /**
-     * Use this instead of: matcher = pattern.matcher(text); result = matcher.replaceAll(replacement)
-     */
+    /** Use this instead of matcher.replaceAll(replacement) */
     public String replaceAll(String text, Matcher matcher, String replacement) {
         if (IS_ANDROID_FIXED || !pttrn_regexfix.get()) {
-            // no fix required or explicitly disabled, just use native function
             return matcher.replaceAll(replacement);
         }
 
-        // Copied from https://android.googlesource.com/platform/libcore/+/refs/heads/android13-release/ojluni/src/main/java/java/util/regex/Matcher.java#837
         boolean result = matcher.reset().find();
         if (result) {
             StringBuffer sb = new StringBuffer();
@@ -82,14 +70,12 @@ public class RegexFix {
     }
 
     private static int appendReplacement(String text, Matcher matcher, StringBuffer sb, String replacement, int appendPos) {
-        // Copied from https://android.googlesource.com/platform/libcore/+/refs/heads/android13-release/ojluni/src/main/java/java/util/regex/Matcher.java#714
         sb.append(text.substring(appendPos, matcher.start()));
         appendEvaluated(matcher, sb, replacement);
         return matcher.end();
     }
 
     private static void appendEvaluated(Matcher matcher, StringBuffer buffer, String s) {
-        // Copied from https://android.googlesource.com/platform/libcore/+/refs/heads/android13-release/ojluni/src/main/java/java/util/regex/Matcher.java#731
         boolean escape = false;
         boolean dollar = false;
         boolean escapeNamedGroup = false;
@@ -133,18 +119,15 @@ public class RegexFix {
         if (escape) {
             throw new IllegalArgumentException("character to be escaped is missing");
         }
-
         if (dollar) {
             throw new IllegalArgumentException("Illegal group reference: group index is missing");
         }
-
         if (escapeNamedGroup) {
             throw new IllegalArgumentException("Missing ending brace '}' from replacement string");
         }
     }
 
     private static StringBuffer appendTail(String text, StringBuffer sb, int appendPos) {
-        // Copied from https://android.googlesource.com/platform/libcore/+/refs/heads/android13-release/ojluni/src/main/java/java/util/regex/Matcher.java#796
         int to = text.length();
         if (appendPos < to) {
             sb.append(text.substring(appendPos, to));

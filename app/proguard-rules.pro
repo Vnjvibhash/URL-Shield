@@ -19,3 +19,8 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Keep constructors of JsonEditorInterface implementations invoked via reflection in JsonEditorActivity
+-keep class * implements com.asvk.urlshield.activities.JsonEditorInterface {
+    public <init>(android.app.Activity);
+}

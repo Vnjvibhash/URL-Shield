@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest a feature to improve URLCheck
+description: Suggest a feature to improve URL Shield
 labels: [enhancement]
 body:
 
@@ -7,7 +7,7 @@ body:
     id: feature_problem_related-description
     attributes:
       label: Describe a related problem (optional)
-      description: Is your feature request related to a problem in URLCheck?
+      description: Is your feature request related to a problem in URL Shield?
       placeholder: |
         Example:
           "I'm always frustrated when [...]"
@@ -18,7 +18,7 @@ body:
     id: feature-description
     attributes:
       label: Describe your suggested feature
-      description: How could URLCheck be improved?
+      description: How could URL Shield be improved?
       placeholder: |
         Example:
           "It should work like this..."
@@ -55,4 +55,3 @@ body:
           required: true
         - label: I will fill out all of the requested information in this form.
           required: true
- 

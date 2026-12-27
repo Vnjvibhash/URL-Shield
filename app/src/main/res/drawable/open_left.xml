@@ -1,9 +1,9 @@
-
+<?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /*
   ~ *  Created by VnjVibhash on 2/21/24, 10:32 AM
   ~ *  Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
-  ~ *  Last modified: 3/5/24, 11:32 PM
+  ~ *  Last modified: 2/29/24, 1:59 PM
   ~ *
   ~ *  Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
   ~ *  except in compliance with the License. You may obtain a copy of the License at
@@ -15,5 +15,8 @@
   -->
 
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@android:drawable/btn_default" />
+    <item
+        android:bottom="5dp"
+        android:top="5dp"
+        android:drawable="?android:attr/selectableItemBackground" />
 </layer-list>

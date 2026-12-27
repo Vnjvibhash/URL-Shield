@@ -27,10 +27,10 @@ public interface Inflater {
      * like {@link android.view.LayoutInflater#inflate(int, ViewGroup)}, but returns the inflated view (not the root view)
      * Note: root must not be null (otherwise just use the original)
      */
+    @SuppressWarnings("unchecked")
     static <T extends View> T inflate(int resource, ViewGroup root) {
         final View view = LayoutInflater.from(root.getContext()).inflate(resource, root, false);
         root.addView(view);
-        //noinspection unchecked
         return ((T) view);
     }
 }

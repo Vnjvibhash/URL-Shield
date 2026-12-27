@@ -2,50 +2,30 @@ import groovy.xml.XmlParser
 
 plugins {
     id 'com.android.application'
-    id 'com.github.triplet.play' version '3.8.3'
 }
 
 android {
-    namespace 'com.asvk.urlshield'
+    namespace = 'com.asvk.urlshield'
+    compileSdk = 37
+
     defaultConfig {
-        applicationId "com.asvk.urlshield"
-        compileSdk 37
-        minSdkVersion 24
-        targetSdkVersion 37
-        versionCode 1
-        versionName "1.0"
+        applicationId = "com.asvk.urlshield"
+        minSdk = 24
+        targetSdk = 37
+        versionCode = 1
+        versionName = "1.0"
+    }
 
-        // generate buildconfig field with all locales
-        def folder = file("src/main/res") // from this folder
-        def prefix = "values-" // with this prefix
-        def translations = folder.list().toList().stream() // from all files in the folder
-                .filter { it.startsWith(prefix) } // keep those starting with the prefix
-                .filter { file("$folder.path/$it/strings.xml").exists() } // and containing a strings translation
-                .collect { it }
-        def constructor = translations.stream()
-                .map { it.substring(prefix.length()).replace('-r', '-') } // extract the locale code
-                .collect { '"' + it + '"' } // convert as 'string'
-                .join(',') // and concatenate with commas
-        buildConfigField "java.util.List<String>", 'LOCALES', "java.util.List.of(\"en\",$constructor)" // create field
-
-        // generate string resource with all translators
-        def translators = translations.stream() // for all translations
-                .map { file("$folder.path/$it/strings.xml") } // get the xml file
-                .map { new XmlParser().parse(it).find { it.@name == "translators" }?.text() ?: "" } // extract translators
-                .filter { it != "" } // filter empty
-                .flatMap { it.split(';').stream() } // split multiple
-                .map { it.strip() } // trim
-                .filter { it != "TrianguloY" && it != "amitskr" } // remove myself
-                .distinct().sorted() // keep distinct and sort them
-                .collect { it }.join(', ') // join with commas
-        print "Extracted translators: $translators"
-        resValue "string", "all_translators", translators // create resource
+    bundle {
+        language {
+            enableSplit = false
+        }
     }
 
     buildTypes {
         release {
-            minifyEnabled true
-            shrinkResources true
+            minifyEnabled = true
+            shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         alpha {
@@ -69,21 +49,83 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
-        viewBinding true
-        buildConfig true
+        buildConfig = true
+        resValues = true
     }
-}
 
-play {
-    track.set("beta")
-    releaseName.set(android.defaultConfig.versionName + " (" + android.defaultConfig.versionCode + ")")
+    // https://android.izzysoft.de/articles/named/iod-scan-apkchecks?lang=en#blobs
+    dependenciesInfo {
+        // Disables dependency metadata when building APKs.
+        includeInApk = false
+        // Disables dependency metadata when building Android App Bundles.
+        includeInBundle = false
+    }
 }
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation 'com.android.support:appcompat-v7:28.0.0'
+}
+
+// configure signing for release
+private String secret(String name) {
+    project.hasProperty(name) ? project.property(name) : System.getenv(name)
+}
+
+if (secret('RELEASE_STORE_FILE')) {
+    println("Secrets provided, release will be signed")
+    android {
+        signingConfigs {
+            release {
+                storeFile file(secret('RELEASE_STORE_FILE'))
+                storePassword secret('RELEASE_STORE_PASSWORD')
+                keyAlias secret('RELEASE_KEY_ALIAS')
+                keyPassword secret('RELEASE_KEY_PASSWORD')
+            }
+        }
+        buildTypes {
+            release {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+} else {
+    println("No secrets provided, release will not be signed")
+}
+
+// Generate translation related fields
+android {
+    defaultConfig {
+        // get translations names
+        def folder = file("src/main/res") // from this folder
+        def translations = Arrays.stream(folder.list()) // from all files in the folder
+                .filter { file("$folder.path/$it/strings.xml").exists() } // and containing a strings translation
+                .filter { file("$folder.path/$it/strings.xml").text.contains("<string name=\"locale\">") } // with a valid translation
+                .collect { it }
+
+        // generate buildconfig field with all locales
+        def locales = translations.stream()
+                .map { it.replace('values-', '').replace('-r', '-').replace('values', 'en') } // extract the locale code
+                .distinct().sorted() // keep distinct and sort them
+                .collect { '"' + it + '"' } // convert as 'string'
+                .join(',') // and concatenate with commas
+        println "Found locales: $locales"
+        buildConfigField "java.util.List<String>", 'LOCALES', "java.util.List.of($locales)"
+
+        // generate string resource with all translators
+        def translators = translations.stream() // for all translations
+                .map { file("$folder.path/$it/strings.xml") } // get the xml file
+                .map { new XmlParser().parse(it).find { it.attribute("name") == "translators" }?.text() ?: "" } // extract translators
+                .filter { it != "" } // filter empty
+                .flatMap { it.split(';').stream() } // split multiple
+                .map { it.strip() } // trim
+                .filter { it != "TrianguloY" && it != "amitskr" && it != "vnjvibhash & vivekajee" } // exclude author entry
+                .distinct().sorted() // keep distinct and sort them
+                .collect { it }.join(', ') // join with commas
+        println "Extracted translators: $translators"
+        resValue "string", "all_translators", translators
+    }
 }

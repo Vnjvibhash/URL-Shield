@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 2/29/24, 1:59 PM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -19,7 +19,6 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.text.util.Linkify;
 import android.view.View;
-import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -31,22 +30,25 @@ import com.asvk.urlshield.modules.AModuleConfig;
 import com.asvk.urlshield.modules.AModuleData;
 import com.asvk.urlshield.modules.AModuleDialog;
 import com.asvk.urlshield.url.UrlData;
-import com.asvk.urlshield.utilities.generics.GenericPref;
+import com.asvk.urlshield.utilities.generics.GenericPref.IntPref;
+import com.asvk.urlshield.utilities.generics.GenericPref.StringPref;
+import com.asvk.urlshield.utilities.methods.AndroidUtils;
 import com.asvk.urlshield.utilities.methods.JavaUtils;
 
+import java.text.DateFormat;
 import java.util.Date;
 
-/**
- * A module that logs all urls that passes through it
- */
+/** A module that logs all urls that pass through it */
 public class LogModule extends AModuleData {
 
-    public static GenericPref.Str LOG_DATA(Context cntx) {
-        return new GenericPref.Str("log_data", "", cntx);
+    public static final String PREF = "log_data";
+
+    public static StringPref LOG_DATA(Context cntx) {
+        return new StringPref(PREF, "", cntx);
     }
 
-    public static GenericPref.Int LOG_LIMIT(Context cntx) {
-        return new GenericPref.Int("log_limit", 0, cntx); // 0 means unlimited
+    public static IntPref LOG_LIMIT(Context cntx) {
+        return new IntPref("log_limit", 0, cntx);
     }
 
     @Override
@@ -72,8 +74,8 @@ public class LogModule extends AModuleData {
 
 class LogDialog extends AModuleDialog {
 
-    private final GenericPref.Str log;
-    private final GenericPref.Int limit;
+    private final StringPref log;
+    private final IntPref limit;
 
     public LogDialog(MainDialog dialog) {
         super(dialog);
@@ -88,13 +90,11 @@ class LogDialog extends AModuleDialog {
 
     @Override
     public void onInitialize(View views) {
-        // new instance, log date
-        addLine("--- " + new Date().toLocaleString() + " ---");
+        addLine("--- " + DateFormat.getDateTimeInstance().format(new Date()) + " ---");
     }
 
     @Override
     public void onPrepareUrl(UrlData urlData) {
-        // new url, log it
         addLine("> " + urlData.url);
     }
 
@@ -109,7 +109,7 @@ class LogDialog extends AModuleDialog {
 
 class LogConfig extends AModuleConfig {
 
-    private final GenericPref.Str log;
+    private final StringPref log;
 
     public LogConfig(ModulesActivity activity) {
         super(activity);
@@ -129,13 +129,8 @@ class LogConfig extends AModuleConfig {
         LogModule.LOG_LIMIT(getActivity()).attachToEditText(views.findViewById(R.id.limit), 0);
     }
 
-    /**
-     * Display the log, editable or clickable
-     */
+    /** Display the log, editable or clickable */
     public void showLog(boolean editable) {
-        // init textview with content
-        // on editable: an editText
-        // on non-editable: a textview with links
         TextView textView = editable ? new EditText(getActivity()) : new TextView(getActivity());
         textView.setText(
                 !log.get().isEmpty() ? log.get()
@@ -144,42 +139,30 @@ class LogConfig extends AModuleConfig {
         );
         if (!editable) Linkify.addLinks(textView, Linkify.WEB_URLS);
 
-        // wrap into a padded scrollview for nice scrolling
         int pad = getActivity().getResources().getDimensionPixelSize(R.dimen.smallPadding);
         ScrollView scrollView = new ScrollView(getActivity());
         scrollView.addView(textView);
         scrollView.setPadding(pad, pad, pad, pad);
-        scrollView.post(() -> scrollView.scrollTo(0, textView.getHeight())); // start at bottom (new)
+        scrollView.post(() -> scrollView.scrollTo(0, textView.getHeight()));
 
-        // common dialog
         AlertDialog.Builder builder = new AlertDialog.Builder(getActivity())
                 .setTitle(R.string.mLog_name)
                 .setView(scrollView)
                 .setNegativeButton(R.string.close, null);
 
         if (editable) {
-            // editable: add save and clear buttons
             builder = builder
                     .setPositiveButton(R.string.save, (dialog, which) ->
                             log.set(textView.getText().toString())
                     )
-                    .setNeutralButton(R.string.clear, null); // set below
+                    .setNeutralButton(R.string.clear, null);
         }
 
-        // show
         AlertDialog dialog = builder.show();
+        AndroidUtils.setSoftInputResize(dialog, false);
 
-        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-
-        // prepare more dialog
-        // these are configured here to disable automatic auto-closing when they are pressed
         if (editable) {
-            // editable: configure clear button
-            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
-                // clear content
-                textView.setText("");
-            });
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> textView.setText(""));
         }
-
     }
 }

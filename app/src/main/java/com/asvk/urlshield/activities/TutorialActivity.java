@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 2/29/24, 1:59 PM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -15,63 +15,73 @@
 
 package com.asvk.urlshield.activities;
 
+import static android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT;
+
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
-import android.widget.ViewFlipper;
 
 import com.asvk.urlshield.R;
-import com.asvk.urlshield.fragments.ActivityResultInjector;
 import com.asvk.urlshield.fragments.BrowserButtonsFragment;
+import com.asvk.urlshield.fragments.ResultCodeInjector;
 import com.asvk.urlshield.utilities.AndroidSettings;
-import com.asvk.urlshield.utilities.generics.GenericPref;
+import com.asvk.urlshield.utilities.generics.GenericPref.BoolPref;
+import com.asvk.urlshield.utilities.methods.LocaleUtils;
 import com.asvk.urlshield.utilities.methods.PackageUtils;
 import com.asvk.urlshield.utilities.wrappers.DoubleEvent;
+import com.asvk.urlshield.utilities.wrappers.FixedViewFlipper;
 
 import java.util.Locale;
 
 public class TutorialActivity extends Activity {
 
-    private final DoubleEvent doubleClick = new DoubleEvent(500); // to avoid exiting when pressing next/prev very fast
+    private final DoubleEvent doubleClick = new DoubleEvent(500);
 
     private Button prevButton;
     private Button nextButton;
-    private GenericPref.Bool tutorialDone;
-    private ViewFlipper flipper;
+    private BoolPref tutorialDone;
+    private FixedViewFlipper flipper;
     private TextView pageIndexText;
 
-    public static GenericPref.Bool DONE(Context cntx) {
-        return new GenericPref.Bool("tutorial_done", false, cntx);
+    public static BoolPref DONE(Context cntx) {
+        return new BoolPref("tutorial_done", false, cntx);
+    }
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(LocaleUtils.applyLocale(newBase));
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         AndroidSettings.setTheme(this, false);
-        AndroidSettings.setLocale(this);
         setContentView(R.layout.activity_tutorial);
         setTitle(R.string.tutorial);
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(PRIORITY_DEFAULT, this::handleBack);
+        }
+
         tutorialDone = DONE(this);
 
-        flipper = findViewById(R.id.flipper);
+        flipper = new FixedViewFlipper(findViewById(R.id.flipper));
         prevButton = findViewById(R.id.bBack);
         nextButton = findViewById(R.id.bNext);
         pageIndexText = findViewById(R.id.pageIndex);
 
         configureBrowserButtons();
         updateButtons();
-
     }
 
-    /* ------------------- browser fragment ------------------- */
-
-    private final ActivityResultInjector activityResultInjector = new ActivityResultInjector();
-    private final BrowserButtonsFragment browserButtons = new BrowserButtonsFragment(this, activityResultInjector);
+    private final ResultCodeInjector resultCodeInjector = new ResultCodeInjector();
+    private final BrowserButtonsFragment browserButtons = new BrowserButtonsFragment(this, resultCodeInjector);
 
     private void configureBrowserButtons() {
         browserButtons.onInitialize(findViewById(browserButtons.getLayoutId()));
@@ -79,24 +89,26 @@ public class TutorialActivity extends Activity {
 
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (!activityResultInjector.onActivityResult(requestCode, resultCode, data))
+        if (!resultCodeInjector.onActivityResult(requestCode, resultCode, data))
             super.onActivityResult(requestCode, resultCode, data);
     }
 
-    /* ------------------- buttons ------------------- */
-
+    @SuppressWarnings("deprecation")
+    @SuppressLint("GestureBackNavigation")
     @Override
     public void onBackPressed() {
+        handleBack();
+    }
+
+    private void handleBack() {
         prev(null);
     }
 
     public void prev(View view) {
         if (flipper.getDisplayedChild() == 0) {
-            // first page, exit
-            if (view != null && doubleClick.checkAndTrigger()) return; // unless clicked too fast
+            if (view != null && doubleClick.checkAndTrigger()) return;
             exit();
         } else {
-            // show prev
             flipper.showPrevious();
             doubleClick.trigger();
             updateButtons();
@@ -105,11 +117,9 @@ public class TutorialActivity extends Activity {
 
     public void next(View view) {
         if (flipper.getDisplayedChild() == flipper.getChildCount() - 1) {
-            // last page, exit
-            if (doubleClick.checkAndTrigger()) return; // unless clicked too fast
+            if (doubleClick.checkAndTrigger()) return;
             exit();
         } else {
-            // show next
             flipper.showNext();
             doubleClick.trigger();
             updateButtons();
@@ -120,11 +130,6 @@ public class TutorialActivity extends Activity {
         PackageUtils.startActivity(new Intent(this, ModulesActivity.class), R.string.toast_noApp, this);
     }
 
-    /* ------------------- actions ------------------- */
-
-    /**
-     * Updates the buttons and index texts
-     */
     private void updateButtons() {
         var current = flipper.getDisplayedChild();
         var max = flipper.getChildCount();
@@ -135,12 +140,8 @@ public class TutorialActivity extends Activity {
         pageIndexText.setText(String.format(Locale.getDefault(), "%d/%d", current + 1, max));
     }
 
-    /**
-     * Marks the tutorial as completed and exits
-     */
     private void exit() {
         tutorialDone.set(true);
         this.finish();
     }
-
 }

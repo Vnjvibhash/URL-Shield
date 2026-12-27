@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 2/29/24, 1:59 PM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -25,9 +25,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/**
- * Represents the catalog of the Pattern module
- */
+/** Represents the catalog of the Pattern module */
 public class PatternCatalog extends JsonCatalog {
 
     public PatternCatalog(Activity cntx) {
@@ -37,8 +35,6 @@ public class PatternCatalog extends JsonCatalog {
     @Override
     public JSONObject buildBuiltIn(Context cntx) throws JSONException {
         return new JSONObject()
-
-                // built from the translated strings
                 .put(cntx.getString(R.string.mPttrn_ascii), new JSONObject()
                         .put("regex", "[^\\p{ASCII}]")
                 )
@@ -70,8 +66,6 @@ public class PatternCatalog extends JsonCatalog {
                         .put("replacement", "https:$1")
                         .put("automatic", true)
                 )
-
-                // privacy redirections samples (see https://github.com/vnjvibhash/URL-Shield/discussions/122)
                 .put("Reddit ➔ Eddrit", new JSONObject()
                         .put("regex", "^https?://(?:[a-z0-9-]+\\.)*?reddit\\.com/(.*)")
                         .put("replacement", "https://eddrit.com/$1")
@@ -103,5 +97,4 @@ public class PatternCatalog extends JsonCatalog {
                         .put("enabled", false)
                 );
     }
-
 }

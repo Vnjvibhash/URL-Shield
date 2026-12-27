@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 2/29/24, 1:59 PM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -14,6 +14,8 @@
  */
 
 package com.asvk.urlshield.modules.list;
+
+import static com.asvk.urlshield.utilities.methods.AndroidUtils.getStringWithPlaceholder;
 
 import android.graphics.Color;
 import android.view.View;
@@ -33,9 +35,7 @@ import com.asvk.urlshield.utilities.methods.AndroidUtils;
 import java.net.MalformedURLException;
 import java.net.URL;
 
-/**
- * This module checks for patterns characters in the url
- */
+/** This module labels hosts using configured or remote hosts lists */
 public class HostsModule extends AModuleData {
 
     @Override
@@ -74,24 +74,19 @@ class HostsConfig extends AModuleConfig {
 
     @Override
     public void onInitialize(View views) {
-        // click to build
         views.findViewById(R.id.rebuild).setOnClickListener(v ->
                 hosts.build(false, () ->
                         Toast.makeText(getActivity(), getActivity().getString(R.string.mHosts_built, hosts.size()), Toast.LENGTH_LONG).show()
                 )
         );
-        // click to edit
-        views.findViewById(R.id.edit).setOnClickListener(v ->
-                hosts.showEditor()
-        );
+        views.findViewById(R.id.edit).setOnClickListener(v -> hosts.showEditor());
+        views.<TextView>findViewById(R.id.desc).setText(getStringWithPlaceholder(getActivity(), R.string.mHosts_desc, R.string.stevenBlack_url));
     }
-
 }
 
 class HostsDialog extends AModuleDialog {
 
     private final Hosts hosts;
-
     private TextView text;
 
     public HostsDialog(MainDialog dialog) {
@@ -115,7 +110,6 @@ class HostsDialog extends AModuleDialog {
     @Override
     public void onDisplayUrl(UrlData urlData) {
         if (hosts.isUninitialized()) {
-            // check built
             text.setText(R.string.mHosts_uninitialized);
             AndroidUtils.setRoundedColor(R.color.warning, text);
             setVisibility(true);
@@ -125,13 +119,11 @@ class HostsDialog extends AModuleDialog {
     }
 
     private void onNewUrl(String url) {
-
-        // init
         String host;
         try {
             host = new URL(url).getHost();
         } catch (MalformedURLException e) {
-            e.printStackTrace();
+            AndroidUtils.assertError("Invalid url", e);
             text.setText(R.string.mHosts_parseError);
             AndroidUtils.setRoundedColor(R.color.warning, text);
             setVisibility(true);
@@ -144,7 +136,7 @@ class HostsDialog extends AModuleDialog {
             try {
                 AndroidUtils.setRawRoundedColor(Color.parseColor(label.second), text);
             } catch (IllegalArgumentException e) {
-                e.printStackTrace();
+                AndroidUtils.assertError("Invalid color", e);
                 AndroidUtils.setRoundedColor(R.color.bad, text);
             }
             setVisibility(true);
@@ -154,5 +146,4 @@ class HostsDialog extends AModuleDialog {
             setVisibility(false);
         }
     }
-
 }

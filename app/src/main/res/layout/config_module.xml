@@ -36,7 +36,6 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:drawableStart="@drawable/arrow_right"
-            android:drawableLeft="@drawable/arrow_right"
             android:drawableTint="?attr/colorAccent"
             android:gravity="center_vertical|start"
             android:padding="5dp"
@@ -50,6 +49,7 @@
             android:layout_marginTop="3dp"
             android:layout_marginBottom="3dp"
             android:background="@android:color/darker_gray"
+            android:importantForAccessibility="no"
             android:paddingBottom="2dp"
             android:scaleType="centerInside" />
 
@@ -80,6 +80,7 @@
             android:layout_marginTop="3dp"
             android:layout_marginBottom="3dp"
             android:background="@android:color/darker_gray"
+            android:importantForAccessibility="no"
             android:scaleType="centerInside" />
 
         <ImageButton
@@ -108,8 +109,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:animateLayoutChanges="true"
-                android:paddingLeft="25dp"
-                android:paddingRight="25dp">
+                android:paddingStart="25dp"
+                android:paddingEnd="25dp">
 
                 </FrameLayout>
         </LinearLayout>

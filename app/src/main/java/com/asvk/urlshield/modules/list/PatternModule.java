@@ -2,7 +2,7 @@
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
  *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
- *   Last modified: 2/29/24, 1:59 PM
+ *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
  *   except in compliance with the License. You may obtain a copy of the License at
@@ -14,6 +14,9 @@
  */
 
 package com.asvk.urlshield.modules.list;
+
+import static com.asvk.urlshield.utilities.methods.JavaUtils.sUTF_8;
+import static com.asvk.urlshield.utilities.methods.UrlUtils.decode;
 
 import android.view.View;
 import android.widget.Button;
@@ -31,20 +34,18 @@ import com.asvk.urlshield.url.UrlData;
 import com.asvk.urlshield.utilities.methods.AndroidUtils;
 import com.asvk.urlshield.utilities.methods.Inflater;
 import com.asvk.urlshield.utilities.methods.JavaUtils;
+import com.asvk.urlshield.utilities.methods.JavaUtils.Function;
 import com.asvk.urlshield.utilities.wrappers.RegexFix;
 
 import org.json.JSONArray;
 
-import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.regex.Pattern;
 
-/**
- * This module checks for patterns characters in the url
- */
+/** This module checks for regex patterns in the url */
 public class PatternModule extends AModuleData {
 
     @Override
@@ -88,15 +89,15 @@ class PatternConfig extends AModuleConfig {
         views.<TextView>findViewById(R.id.user_content)
                 .setText(getActivity().getString(
                         R.string.mPttrn_userContent,
-                        "https://github.com/vnjvibhash/URL-Shield/wiki/Custom-patterns"
+                        "https://github.com/TrianguloY/URLCheck/wiki/Custom-patterns"
                 ));
         RegexFix.attachSetting(views.findViewById(R.id.regex_fix));
     }
-
 }
 
 class PatternDialog extends AModuleDialog {
-    public static final String APPLIED = "pattern.applied";
+    private static final String APPLIED = "pattern.applied";
+    private static final Pattern ALL_MATCH = Pattern.compile("^.*$");
 
     private TextView txt_noPatterns;
     private LinearLayout box;
@@ -124,11 +125,9 @@ class PatternDialog extends AModuleDialog {
     }
 
     @Override
-    public void onModifyUrl(UrlData urlData, JavaUtils.Function<UrlData, Boolean> setNewUrl) {
-        // init
+    public void onModifyUrl(UrlData urlData, Function<UrlData, Boolean> setNewUrl) {
         messages.clear();
 
-        // check each pattern
         var patterns = catalog.getCatalog();
         for (var pattern : JavaUtils.toList(patterns.keys())) {
             var url = urlData.url;
@@ -136,120 +135,104 @@ class PatternDialog extends AModuleDialog {
                 var data = patterns.optJSONObject(pattern);
                 var message = new Message(pattern);
 
-                // enabled?
                 if (data == null) continue;
                 if (!data.optBoolean("enabled", true)) continue;
 
-                // get regex (must exists)
-                if (!data.has("regex")) continue;
-
-                // applied previously?
-                message.applied = urlData.getData(APPLIED + pattern) != null;
-
-                // encode if required
                 if (data.optBoolean("encode")) {
-                    url = URLEncoder.encode(url);
+                    url = URLEncoder.encode(url, sUTF_8);
                 }
 
-                // check matches
-                // if 'regex' matches, the pattern can match
-                // if 'regex' doesn't match, the patter doesn't match
-                var regex_matcher = Pattern.compile(data.getString("regex")).matcher(url);
-                var matches = regex_matcher.find();
-                if (matches && data.has("excludeRegex")) {
-                    // if 'excludeRegex' doesn't exist, the pattern can match
-                    // if 'excludeRegex' matches, the pattern doesn't matches
-                    // if 'excludeRegex' doesn't match, the pattern can match
-                    matches = !Pattern.compile(data.getString("excludeRegex")).matcher(url).find();
+                var regexMatcher = ALL_MATCH.matcher(url);
+                for (var regex : JavaUtils.parseArrayOrElement(data.opt("regex"), String.class)) {
+                    regexMatcher = Pattern.compile(regex).matcher(url);
+                    if (regexMatcher.find()) {
+                        break;
+                    } else {
+                        regexMatcher = null;
+                    }
                 }
-                if (matches) {
+                if (regexMatcher != null && data.has("excludeRegex")) {
+                    for (var exclusions : JavaUtils.parseArrayOrElement(data.get("excludeRegex"), String.class)) {
+                        if (Pattern.compile(exclusions).matcher(url).find()) {
+                            regexMatcher = null;
+                            break;
+                        }
+                    }
+                }
+
+                if (regexMatcher != null) {
                     message.matches = true;
 
-                    // check replacements
                     String replacement = null;
-
                     var replacements = data.opt("replacement");
                     if (replacements != null) {
-                        // data exists
-                        if (replacements instanceof JSONArray) {
-                            // array, get random
-                            var replacementsArray = (JSONArray) replacements;
+                        if (replacements instanceof JSONArray replacementsArray) {
                             replacement = replacementsArray.getString(new Random().nextInt(replacementsArray.length()));
                         } else {
-                            // single data, get that one
                             replacement = replacements.toString();
                         }
                     }
 
                     if (replacement != null) {
-                        // replace url
-                        message.newUrl = regexFix.replaceAll(url, regex_matcher, replacement);
+                        message.newUrl = regexFix.replaceAll(url, regexMatcher, replacement);
 
-                        // decode if required
                         if (data.optBoolean("decode")) {
-                            message.newUrl = URLDecoder.decode(message.newUrl);
+                            message.newUrl = decode(message.newUrl);
                         }
 
-                        // automatic? apply
                         if (data.optBoolean("automatic")) {
-                            if (setNewUrl.apply(new UrlData(message.newUrl).putData(APPLIED + pattern, APPLIED))) return;
+                            if (setNewUrl.apply(new UrlData(message.newUrl).putData(APPLIED + pattern, pattern))) return;
                         }
                     }
                 }
 
-
-                // add
-                if (message.applied || message.matches) messages.add(message);
-
+                if (message.matches) messages.add(message);
             } catch (Exception e) {
-                // invalid pattern? ignore
-                e.printStackTrace();
+                AndroidUtils.assertError("Invalid pattern", e);
             }
         }
     }
 
     @Override
     public void onDisplayUrl(UrlData urlData) {
-        // visualize
         box.removeAllViews();
-        if (messages.isEmpty()) {
-            // no messages, all good
+
+        for (var entry : urlData.getDataByPrefix(APPLIED)) {
+            addMessage(true, new Message(entry));
+        }
+        for (var message : messages) {
+            addMessage(false, message);
+        }
+
+        if (box.getChildCount() == 0) {
             txt_noPatterns.setVisibility(View.VISIBLE);
             setVisibility(false);
         } else {
-            // messages to show, set them
             txt_noPatterns.setVisibility(View.GONE);
             setVisibility(true);
-
-            for (Message message : messages) {
-                // either matches and/or applied is true
-                View row = Inflater.inflate(R.layout.button_text, box);
-
-                // text
-                TextView text = row.findViewById(R.id.text);
-                text.setText(message.applied
-                        ? getActivity().getString(R.string.mPttrn_fixed, message.pattern)
-                        : message.pattern
-                );
-                AndroidUtils.setRoundedColor(message.matches ? R.color.warning : R.color.good, text);
-
-                // button
-                Button fix = row.findViewById(R.id.button);
-                fix.setText(R.string.mPttrn_fix);
-                fix.setEnabled(message.newUrl != null);
-                if (message.newUrl != null) fix.setOnClickListener(v -> setUrl(new UrlData(message.newUrl).putData(APPLIED + message.pattern, APPLIED)));
-            }
         }
     }
 
-    /**
-     * DataClass for pattern messages
-     */
+    private void addMessage(boolean applied, Message message) {
+        View row = Inflater.inflate(R.layout.button_text, box);
+
+        TextView text = row.findViewById(R.id.text);
+        text.setText(applied
+                ? getActivity().getString(R.string.mPttrn_fixed, message.pattern)
+                : message.pattern
+        );
+        AndroidUtils.setRoundedColor(message.matches ? R.color.warning : R.color.good, text);
+
+        Button fix = row.findViewById(R.id.button);
+        fix.setText(R.string.mPttrn_fix);
+        fix.setEnabled(message.newUrl != null);
+        if (message.newUrl != null) fix.setOnClickListener(v -> setUrl(new UrlData(message.newUrl).putData(APPLIED + message.pattern, message.pattern)));
+    }
+
     private static class Message {
         final String pattern;
-        boolean applied;
-        public boolean matches;
-        String newUrl;
+        public boolean matches = false;
+        String newUrl = null;
 
         public Message(String pattern) {
             this.pattern = pattern;
