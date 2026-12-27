@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -33,7 +33,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** This module keeps a list of previous urls, and allows jumping between them */
+/**
+ * This module keeps a list of previous urls, and allows jumping between them
+ */
 public class HistoryModule extends AModuleData {
     @Override
     public String getId() {
@@ -151,7 +153,7 @@ class HistoryDialog extends AModuleDialog {
     }
 
     private void removeDuplicates(boolean continuous) {
-        for (int i = 0; i < history.size(); ) {
+        for (int i = 0; i < history.size();) {
             String entry = history.get(i);
             int replaceIndex = i;
             if (continuous) {
@@ -166,9 +168,11 @@ class HistoryDialog extends AModuleDialog {
             }
 
             if (replaceIndex != i) {
-                if (index == i) index = replaceIndex;
+                if (index == i)
+                    index = replaceIndex;
                 history.remove(i);
-                if (index > i) index--;
+                if (index > i)
+                    index--;
             } else {
                 i++;
             }
@@ -181,8 +185,7 @@ class HistoryDialog extends AModuleDialog {
             setUrl(
                     new UrlData(history.get(newIndex))
                             .disableUpdates()
-                            .dontTriggerOwn()
-            );
+                            .dontTriggerOwn());
         }
         updateUI();
     }

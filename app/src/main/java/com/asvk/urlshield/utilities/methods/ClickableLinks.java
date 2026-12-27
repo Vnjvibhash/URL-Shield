@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2/29/24, 1:59 PM
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -31,24 +31,32 @@ import java.util.regex.Pattern;
 public interface ClickableLinks {
 
     /**
-     * Listener for when a link is clicked. The link's tag specify which link was clicked.
+     * Listener for when a link is clicked. The link's tag specify which link was
+     * clicked.
      */
     interface OnUrlListener {
         void onLinkClick(String tag);
     }
 
     /**
-     * Converts a TextView with custom tags into clickable links to use in a custom listener.<br>
-     * Pattern: "[[tag|display text]]" or "[[tag and display text]]" (similar to wikipedia linking) <br>
+     * Converts a TextView with custom tags into clickable links to use in a custom
+     * listener.<br>
+     * Pattern: "[[tag|display text]]" or "[[tag and display text]]" (similar to
+     * wikipedia linking) <br>
      * <br>
-     * For example, a TextView with text <code>"Press [[main|here]] to open or [[reset]]."</code> <br>
-     * will be converted into <code>"Press <u>here</u> to open or <u>reset</u>."</code> <br>
-     * so that when clicked in the 'here' word: <i>listener.onClick("main")</i> will be called, <br>
-     * and when clicked in the 'reset' word: <i>listener.onClick("reset")</i> will be called. <br>
+     * For example, a TextView with text
+     * <code>"Press [[main|here]] to open or [[reset]]."</code> <br>
+     * will be converted into
+     * <code>"Press <u>here</u> to open or <u>reset</u>."</code> <br>
+     * so that when clicked in the 'here' word: <i>listener.onClick("main")</i> will
+     * be called, <br>
+     * and when clicked in the 'reset' word: <i>listener.onClick("reset")</i> will
+     * be called. <br>
      * (note: all spaces are kept in both tag and display text)
      *
      * @param textView TextView to convert
-     * @param listener Listener for when a link is clicked. The link's tag specify which link was clicked.
+     * @param listener Listener for when a link is clicked. The link's tag specify
+     *                 which link was clicked.
      */
     static void linkify(TextView textView, final OnUrlListener listener) {
         ArrayDeque<Match> matches = new ArrayDeque<>(); // keeps matches, reverse order
@@ -80,7 +88,8 @@ public interface ClickableLinks {
     // ------------------- private -------------------
 
     /**
-     * Pattern: "[[tag|display text]]" or "[[tag and display text]]" (similar to wikipedia linking)
+     * Pattern: "[[tag|display text]]" or "[[tag and display text]]" (similar to
+     * wikipedia linking)
      */
     Pattern PATTERN = Pattern.compile("\\[\\[([^|\\]]*)(?:\\|([^]]*))?]]");
 

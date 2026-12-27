@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -195,7 +195,8 @@ public class JsonEditorActivity extends Activity {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.discard)
                 .setMessage(R.string.json_discard)
-                .setPositiveButton(R.string.discard, (dialog, which) -> editor.setText(noFailToString(provider.getJson())))
+                .setPositiveButton(R.string.discard,
+                        (dialog, which) -> editor.setText(noFailToString(provider.getJson())))
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
     }
@@ -204,7 +205,8 @@ public class JsonEditorActivity extends Activity {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.reset)
                 .setMessage(R.string.json_reset)
-                .setPositiveButton(R.string.reset, (dialog, which) -> editor.setText(noFailToString(provider.getBuiltInJson())))
+                .setPositiveButton(R.string.reset,
+                        (dialog, which) -> editor.setText(noFailToString(provider.getBuiltInJson())))
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
     }
@@ -252,7 +254,8 @@ public class JsonEditorActivity extends Activity {
     private static JSONObject fixJsonObjectConstructor(String content) throws JSONException {
         var tokener = new JSONTokener(content);
         var object = new JSONObject(tokener);
-        if (tokener.nextClean() != '\0') throw new JSONException("The input contains elements after the object");
+        if (tokener.nextClean() != '\0')
+            throw new JSONException("The input contains elements after the object");
         return object;
     }
 }

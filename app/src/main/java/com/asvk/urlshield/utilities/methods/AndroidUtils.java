@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -58,7 +58,8 @@ import java.util.regex.Pattern;
 public interface AndroidUtils {
 
     /**
-     * For some reason some drawable buttons are displayed the same when enabled and disabled.
+     * For some reason some drawable buttons are displayed the same when enabled and
+     * disabled.
      * This method also sets an alpha as a workaround
      */
     static void setEnabled(View view, boolean enabled) {
@@ -85,15 +86,21 @@ public interface AndroidUtils {
         }
     }
 
-    /** Sets the background color (resource id) of a view using a rounded box drawable */
+    /**
+     * Sets the background color (resource id) of a view using a rounded box
+     * drawable
+     */
     static void setRoundedColor(int color, View view) {
         setRawRoundedColor(view.getContext().getColor(color), view);
     }
 
-    /** Sets the background color (raw color) of a view using a rounded box drawable */
+    /**
+     * Sets the background color (raw color) of a view using a rounded box drawable
+     */
     static void setRawRoundedColor(int color, View view) {
         var drawable = view.getContext().getDrawable(R.drawable.round_box);
-        if (drawable == null) return;
+        if (drawable == null)
+            return;
         drawable = drawable.mutate();
         drawable.setTintMode(PorterDuff.Mode.SRC_IN);
         drawable.setTint(color);
@@ -105,7 +112,10 @@ public interface AndroidUtils {
         view.setBackground(null);
     }
 
-    /** Makes the text of a textview display as a link (which does nothing when clicked) */
+    /**
+     * Makes the text of a textview display as a link (which does nothing when
+     * clicked)
+     */
     static void setAsClickable(TextView textview) {
         SpannableStringBuilder text = new SpannableStringBuilder(textview.getText());
         text.setSpan(new ClickableSpan() {
@@ -118,11 +128,13 @@ public interface AndroidUtils {
     }
 
     /**
-     * Returns a formatted date/time from epoch milliseconds according to the context locale.
+     * Returns a formatted date/time from epoch milliseconds according to the
+     * context locale.
      * If the date is invalid (negative), "---" is returned instead
      */
     static String formatMillis(long millis, Context cntx) {
-        if (millis < 0) return "---";
+        if (millis < 0)
+            return "---";
 
         var locale = cntx.getResources().getConfiguration().getLocales().get(0);
         return DateFormat.getDateTimeInstance(DateFormat.DEFAULT, DateFormat.DEFAULT, locale).format(new Date(millis));
@@ -136,11 +148,13 @@ public interface AndroidUtils {
     /** Copy to the clipboard */
     static void copyToClipboard(Activity activity, String toast, String text) {
         ClipboardManager clipboard = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
-        if (clipboard == null) return;
+        if (clipboard == null)
+            return;
 
         clipboard.setPrimaryClip(ClipData.newPlainText("", text));
 
-        // show toast to notify it was copied (except on Android 13+, where the device shows a popup itself)
+        // show toast to notify it was copied (except on Android 13+, where the device
+        // shows a popup itself)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
             Toast.makeText(activity, toast, Toast.LENGTH_LONG).show();
     }
@@ -164,20 +178,24 @@ public interface AndroidUtils {
 
         var referrer = activity.getReferrer();
 
-        if (extraReferrer != null) intent.putExtra(Intent.EXTRA_REFERRER, extraReferrer);
-        if (extraReferrerName != null) intent.putExtra(Intent.EXTRA_REFERRER_NAME, extraReferrerName);
+        if (extraReferrer != null)
+            intent.putExtra(Intent.EXTRA_REFERRER, extraReferrer);
+        if (extraReferrerName != null)
+            intent.putExtra(Intent.EXTRA_REFERRER_NAME, extraReferrerName);
 
-        if (referrer == null || !"android-app".equals(referrer.getScheme())) return null;
+        if (referrer == null || !"android-app".equals(referrer.getScheme()))
+            return null;
         return referrer.getHost();
     }
 
     /**
      * @see ActionBar#setDisplayHomeAsUpEnabled(boolean)
-     * And don't forget to override onOptionsItemSelected!
+     *      And don't forget to override onOptionsItemSelected!
      */
     static void configureUp(Activity activity) {
         var actionBar = activity.getActionBar();
-        if (actionBar != null) actionBar.setDisplayHomeAsUpEnabled(true);
+        if (actionBar != null)
+            actionBar.setDisplayHomeAsUpEnabled(true);
     }
 
     /**
@@ -210,7 +228,9 @@ public interface AndroidUtils {
         }
     }
 
-    /** Sets the text and the visibility of a textview (visible iff there is text) */
+    /**
+     * Sets the text and the visibility of a textview (visible iff there is text)
+     */
     static void setHideableText(TextView view, CharSequence text) {
         view.setText(text);
         view.setVisibility(text == null || text.length() == 0 ? View.GONE : View.VISIBLE);
@@ -218,7 +238,8 @@ public interface AndroidUtils {
 
     /** Fixes the color of a MenuItem icon (colorFilter=textColorPrimary) */
     static void fixMenuIconColor(MenuItem menuItem, Context cntx) {
-        if (menuItem == null || menuItem.getIcon() == null) return;
+        if (menuItem == null || menuItem.getIcon() == null)
+            return;
         var resolvedAttr = new TypedValue();
         cntx.getTheme().resolveAttribute(android.R.attr.textColorPrimary, resolvedAttr, true);
         int color = resolvedAttr.resourceId != 0 ? cntx.getColor(resolvedAttr.resourceId) : resolvedAttr.data;
@@ -231,20 +252,21 @@ public interface AndroidUtils {
     /**
      * Matches urls with an RFC 3986 IP-literal host, like "http://[::1]/".
      */
-    String IP_LITERAL_URL_RAW_PATTERN =
-            "[a-zA-Z][a-zA-Z0-9+.\\-]*://"
-                    + "(?:\\S*@)?"
-                    + "\\[[0-9a-fA-F:.]+(?:%25\\S*?)?]"
-                    + "(?::\\d{1,5})?"
-                    + "(?:[/?#]\\S*)?";
+    String IP_LITERAL_URL_RAW_PATTERN = "[a-zA-Z][a-zA-Z0-9+.\\-]*://"
+            + "(?:\\S*@)?"
+            + "\\[[0-9a-fA-F:.]+(?:%25\\S*?)?]"
+            + "(?::\\d{1,5})?"
+            + "(?:[/?#]\\S*)?";
 
-    Pattern EVERY_URL_PATTERN = Pattern.compile("(" + IP_LITERAL_URL_RAW_PATTERN + ")|(" + Patterns.WEB_URL.pattern() + ")");
+    Pattern EVERY_URL_PATTERN = Pattern
+            .compile("(" + IP_LITERAL_URL_RAW_PATTERN + ")|(" + Patterns.WEB_URL.pattern() + ")");
 
     /** Returns all the unique links found on a given text */
     static Set<String> getLinksFromText(CharSequence text) {
         var links = new HashSet<String>();
         var matcher = EVERY_URL_PATTERN.matcher(text);
-        while (matcher.find()) links.add(matcher.group());
+        while (matcher.find())
+            links.add(matcher.group());
         return links;
     }
 
@@ -270,7 +292,8 @@ public interface AndroidUtils {
     String MARKER = "%S$S/S%";
 
     /**
-     * Replaces the [MARKER] in [textWithMarker] with the underlined [url]. Will call onClick with the url when clicked.
+     * Replaces the [MARKER] in [textWithMarker] with the underlined [url]. Will
+     * call onClick with the url when clicked.
      */
     static CharSequence underlineUrl(String textWithMarker, String url, Consumer<String> onClick) {
         var start = textWithMarker.indexOf(MARKER);
@@ -318,11 +341,15 @@ public interface AndroidUtils {
         cntx.getWindow().setAttributes(params);
     }
 
-    /** Configures an alert dialog window to resize cleanly when the soft keyboard opens. */
+    /**
+     * Configures an alert dialog window to resize cleanly when the soft keyboard
+     * opens.
+     */
     @SuppressWarnings("deprecation")
     static void setSoftInputResize(AlertDialog dialog, boolean showKeyboard) {
         var window = dialog.getWindow();
-        if (window == null) return;
+        if (window == null)
+            return;
         int mode = showKeyboard ? WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE : 0;
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             window.setSoftInputMode(mode | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
@@ -339,7 +366,8 @@ public interface AndroidUtils {
     }
 
     /**
-     * Returns a resource string with a single argument passed as another resource string.
+     * Returns a resource string with a single argument passed as another resource
+     * string.
      */
     static String getStringWithPlaceholder(Context cntx, int stringResource, int placeholderStringResource) {
         return cntx.getString(stringResource, cntx.getString(placeholderStringResource));

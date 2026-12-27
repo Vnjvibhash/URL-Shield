@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -54,8 +54,7 @@ public class AutomationActivity extends Activity {
 
         ((TextView) findViewById(R.id.user_content)).setText(getString(
                 R.string.auto_userContent,
-                "https://github.com/TrianguloY/URLCheck/wiki/Automations"
-        ));
+                "https://github.com/TrianguloY/URLCheck/wiki/Automations"));
 
         findViewById(R.id.icon).setOnClickListener(icon -> {
             var anim = ValueAnimator.ofFloat(0, 360);

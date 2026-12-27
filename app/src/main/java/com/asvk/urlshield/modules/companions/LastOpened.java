@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -49,8 +49,8 @@ public class LastOpened {
 
     /** Sorts an existing list of [intentApps] with the preferred order */
     public void sort(List<IntentApp> intentApps, String url) {
-        Collections.sort(intentApps, (from, another) ->
-                comparePrefer(from.getComponent(), another.getComponent(), url));
+        Collections.sort(intentApps,
+                (from, another) -> comparePrefer(from.getComponent(), another.getComponent(), url));
     }
 
     /** Marks the [prefer] component as preferred over [others]. */
@@ -61,7 +61,8 @@ public class LastOpened {
     }
 
     private void prefer(ComponentName prefer, ComponentName other, int amount, String url) {
-        if (prefer.equals(other)) return;
+        if (prefer.equals(other))
+            return;
 
         if (prefer.compareTo(other) > 0) {
             prefer(other, prefer, -amount, url);
@@ -90,7 +91,8 @@ public class LastOpened {
     private String getDomain(String url) {
         try {
             var domainParts = Arrays.asList(new URL(url).getHost().split("\\."));
-            return String.join(".", domainParts.size() <= 1 ? domainParts : domainParts.subList(domainParts.size() - 2, domainParts.size()));
+            return String.join(".", domainParts.size() <= 1 ? domainParts
+                    : domainParts.subList(domainParts.size() - 2, domainParts.size()));
         } catch (Exception e) {
             AndroidUtils.assertError("Unable to parse domain", e);
             return "";

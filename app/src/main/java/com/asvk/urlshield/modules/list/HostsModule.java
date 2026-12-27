@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -74,13 +74,14 @@ class HostsConfig extends AModuleConfig {
 
     @Override
     public void onInitialize(View views) {
-        views.findViewById(R.id.rebuild).setOnClickListener(v ->
-                hosts.build(false, () ->
-                        Toast.makeText(getActivity(), getActivity().getString(R.string.mHosts_built, hosts.size()), Toast.LENGTH_LONG).show()
-                )
-        );
+        views.findViewById(R.id.rebuild)
+                .setOnClickListener(v -> hosts.build(false,
+                        () -> Toast.makeText(getActivity(),
+                                getActivity().getString(R.string.mHosts_built, hosts.size()), Toast.LENGTH_LONG)
+                                .show()));
         views.findViewById(R.id.edit).setOnClickListener(v -> hosts.showEditor());
-        views.<TextView>findViewById(R.id.desc).setText(getStringWithPlaceholder(getActivity(), R.string.mHosts_desc, R.string.stevenBlack_url));
+        views.<TextView>findViewById(R.id.desc)
+                .setText(getStringWithPlaceholder(getActivity(), R.string.mHosts_desc, R.string.stevenBlack_url));
     }
 }
 
@@ -103,7 +104,8 @@ class HostsDialog extends AModuleDialog {
     public void onInitialize(View views) {
         text = views.findViewById(R.id.text);
         text.setOnClickListener(v -> {
-            if (hosts.isUninitialized()) hosts.build(true, () -> onNewUrl(getUrl()));
+            if (hosts.isUninitialized())
+                hosts.build(true, () -> onNewUrl(getUrl()));
         });
     }
 

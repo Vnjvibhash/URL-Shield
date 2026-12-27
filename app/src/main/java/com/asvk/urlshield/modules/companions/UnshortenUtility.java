@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -33,18 +33,20 @@ public class UnshortenUtility {
             String error,
             String finalUrl,
             int remainingCalls,
-            int usageLimit
-    ) {
+            int usageLimit) {
     }
 
-    /** Calls the unshorten api to unshorten [url]. Can be authenticated or unauthenticated. */
+    /**
+     * Calls the unshorten api to unshorten [url]. Can be authenticated or
+     * unauthenticated.
+     */
     public static UnshortenResult unshort(String url, String token) throws IOException, JSONException {
         var response = new JSONObject(token.isEmpty()
                 ? HttpUtils.readFromUrl("https://unshorten.me/json/" + URLEncoder.encode(url, sUTF_8))
-                : HttpUtils.readFromUrl("https://unshorten.me/api/v2/unshorten?url=" + URLEncoder.encode(url, sUTF_8), Map.of(
-                "Content-Type", "application/json",
-                "Authorization", "Token " + token)).second
-        );
+                : HttpUtils.readFromUrl("https://unshorten.me/api/v2/unshorten?url=" + URLEncoder.encode(url, sUTF_8),
+                        Map.of(
+                                "Content-Type", "application/json",
+                                "Authorization", "Token " + token)).second);
 
         var finalUrl = response.getString(token.isEmpty() ? "resolved_url" : "unshortened_url");
         var usageCount = Integer.parseInt(response.optString("usage_count", "0"));
@@ -64,7 +66,6 @@ public class UnshortenUtility {
                 error,
                 finalUrl,
                 remainingCalls,
-                usageLimit
-        );
+                usageLimit);
     }
 }

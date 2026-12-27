@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -78,7 +78,8 @@ public class SettingsActivity extends Activity {
         SYNC_PROCESSTEXT_PREF(this).attachToSwitch(findViewById(R.id.processText));
         configureProcessUrl();
 
-        if (AndroidSettings.wasReloaded(this)) AndroidSettings.markForReloading(this);
+        if (AndroidSettings.wasReloaded(this))
+            AndroidSettings.markForReloading(this);
     }
 
     @Override
@@ -106,19 +107,17 @@ public class SettingsActivity extends Activity {
     private void configureTheme() {
         AndroidSettings.THEME_PREF(this).attachToSpinner(
                 this.findViewById(R.id.theme),
-                v -> AndroidSettings.reload(SettingsActivity.this)
-        );
+                v -> AndroidSettings.reload(SettingsActivity.this));
 
         WIDTH_PREF(this).attachToSeekBar(findViewById(R.id.width_value), findViewById(R.id.width_label),
-                prefValue ->
-                        prefValue == WindowManager.LayoutParams.WRAP_CONTENT ? Pair.create(0, getString(R.string.spin_dynamicWidth))
-                                : prefValue == WindowManager.LayoutParams.MATCH_PARENT ? Pair.create(100, getString(R.string.spin_fullWidth))
+                prefValue -> prefValue == WindowManager.LayoutParams.WRAP_CONTENT
+                        ? Pair.create(0, getString(R.string.spin_dynamicWidth))
+                        : prefValue == WindowManager.LayoutParams.MATCH_PARENT
+                                ? Pair.create(100, getString(R.string.spin_fullWidth))
                                 : Pair.create(prefValue, prefValue + "%"),
-                seekBarValue ->
-                        seekBarValue == 0 ? WindowManager.LayoutParams.WRAP_CONTENT
-                                : seekBarValue == 100 ? WindowManager.LayoutParams.MATCH_PARENT
-                                : seekBarValue
-        );
+                seekBarValue -> seekBarValue == 0 ? WindowManager.LayoutParams.WRAP_CONTENT
+                        : seekBarValue == 100 ? WindowManager.LayoutParams.MATCH_PARENT
+                                : seekBarValue);
 
         GravityPref.VERTICAL_PREF(this).attachToSpinner(findViewById(R.id.verticalPos), null);
         GravityPref.HORIZONTAL_PREF(this).attachToSpinner(findViewById(R.id.horizontalPos), null);
@@ -132,13 +131,13 @@ public class SettingsActivity extends Activity {
         var adapter = new ArrayAdapter<>(
                 this,
                 android.R.layout.simple_spinner_item,
-                locales
-        );
+                locales);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinner.setAdapter(adapter);
 
         for (int i = 0; i < locales.size(); i++) {
-            if (Objects.equals(locales.get(i).tag, pref.get())) spinner.setSelection(i);
+            if (Objects.equals(locales.get(i).tag, pref.get()))
+                spinner.setSelection(i);
         }
 
         spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
@@ -168,8 +167,7 @@ public class SettingsActivity extends Activity {
         PackageUtils.startActivityForResult(new Intent(this, BackupActivity.class),
                 AndroidSettings.registerForReloading(resultCodeInjector, this),
                 R.string.toast_noApp,
-                this
-        );
+                this);
     }
 
     private void configureProcessUrl() {
@@ -177,13 +175,13 @@ public class SettingsActivity extends Activity {
         var packageManager = getPackageManager();
         var processUrlComponent = new ComponentName(this, getPackageName() + ".processUrl");
 
-        processUrlSwitch.setChecked(packageManager.getComponentEnabledSetting(processUrlComponent) == COMPONENT_ENABLED_STATE_DEFAULT);
+        processUrlSwitch.setChecked(
+                packageManager.getComponentEnabledSetting(processUrlComponent) == COMPONENT_ENABLED_STATE_DEFAULT);
 
-        processUrlSwitch.setOnCheckedChangeListener((compoundButton, checked) ->
-                packageManager.setComponentEnabledSetting(
+        processUrlSwitch
+                .setOnCheckedChangeListener((compoundButton, checked) -> packageManager.setComponentEnabledSetting(
                         processUrlComponent,
                         checked ? COMPONENT_ENABLED_STATE_DEFAULT : COMPONENT_ENABLED_STATE_DISABLED,
-                        DONT_KILL_APP)
-        );
+                        DONT_KILL_APP));
     }
 }

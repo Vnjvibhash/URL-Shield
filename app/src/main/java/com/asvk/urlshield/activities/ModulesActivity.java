@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -118,7 +118,8 @@ public class ModulesActivity extends Activity {
             if (isChecked) {
                 var resId = config.cannotEnableErrorId();
                 if (resId != -1) {
-                    Toast.makeText(ModulesActivity.this, getString(R.string.toast_cantEnable, getString(resId)), Toast.LENGTH_LONG).show();
+                    Toast.makeText(ModulesActivity.this, getString(R.string.toast_cantEnable, getString(resId)),
+                            Toast.LENGTH_LONG).show();
                     buttonView.setChecked(false);
                     return;
                 }
@@ -143,8 +144,7 @@ public class ModulesActivity extends Activity {
         AndroidUtils.toggleableListener(
                 toggleDecorations,
                 v -> decorationsPref.toggle(),
-                v -> v.setImageResource(decorationsPref.get() ? R.drawable.t : R.drawable.t_slash)
-        );
+                v -> v.setImageResource(decorationsPref.get() ? R.drawable.t : R.drawable.t_slash));
         AndroidUtils.longTapForDescription(toggleDecorations);
 
         var child = Inflater.inflate(config.getLayoutId(), parent.findViewById(R.id.box));
@@ -155,15 +155,18 @@ public class ModulesActivity extends Activity {
         AndroidUtils.toggleableListener(
                 title,
                 v -> description.setVisibility(description.getVisibility() == View.GONE ? View.VISIBLE : View.GONE),
-                v -> title.setCompoundDrawablesRelativeWithIntrinsicBounds(description.getVisibility() != View.GONE ? R.drawable.arrow_down : R.drawable.arrow_right, 0, 0, 0)
-        );
+                v -> title.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                        description.getVisibility() != View.GONE ? R.drawable.arrow_down : R.drawable.arrow_right, 0, 0,
+                        0));
     }
 
     private void moveModule(View moduleView, int delta) {
         int position = list.indexOfChild(moduleView);
-        if (position == -1) return;
+        if (position == -1)
+            return;
         int newPosition = JavaUtils.clamp(0, position + delta, list.getChildCount() - 1);
-        if (newPosition == position) return;
+        if (newPosition == position)
+            return;
 
         list.removeView(moduleView);
         list.addView(moduleView, newPosition);
@@ -178,7 +181,8 @@ public class ModulesActivity extends Activity {
 
     public void disableModule(AModuleConfig module) {
         final Switch vswitch = switches.get(module);
-        if (vswitch != null) vswitch.setChecked(false);
+        if (vswitch != null)
+            vswitch.setChecked(false);
     }
 
     private void updateMovableButtons() {
@@ -204,7 +208,8 @@ public class ModulesActivity extends Activity {
         list.removeAllViews();
 
         List<String> modules = ModuleManager.getOrderedModulesId(this);
-        Collections.sort(views, (a, b) -> modules.indexOf(a.getTag().toString()) - modules.indexOf(b.getTag().toString()));
+        Collections.sort(views,
+                (a, b) -> modules.indexOf(a.getTag().toString()) - modules.indexOf(b.getTag().toString()));
 
         for (View view : views) {
             list.addView(view);

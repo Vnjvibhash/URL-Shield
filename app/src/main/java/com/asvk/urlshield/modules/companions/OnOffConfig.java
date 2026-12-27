@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2/29/24, 1:59 PM
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -22,7 +22,8 @@ import com.asvk.urlshield.utilities.Enums;
  * Enum for a toggle with on/off/auto x hide/show states
  */
 public enum OnOffConfig implements Enums.IdEnum, Enums.StringEnum {
-    // TODO: think of better labels. "Show/Hide button + enabled/disabled/default state"?
+    // TODO: think of better labels. "Show/Hide button + enabled/disabled/default
+    // state"?
     AUTO(0, R.string.auto),
     HIDDEN(5, R.string.hidden),
     DEFAULT_ON(1, R.string.defaultOn),

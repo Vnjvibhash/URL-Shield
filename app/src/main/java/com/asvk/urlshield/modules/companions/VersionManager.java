@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -49,18 +49,22 @@ public class VersionManager {
 
     /** Returns true iff [version] is newer than the current one */
     public static boolean isVersionNewer(String version) {
-        if (BuildConfig.VERSION_NAME.equals(version)) return false;
+        if (BuildConfig.VERSION_NAME.equals(version))
+            return false;
 
         var versionSplit = split(version);
-        if (versionSplit.isEmpty()) return true;
+        if (versionSplit.isEmpty())
+            return true;
         var currentSplit = split(BuildConfig.VERSION_NAME);
 
         for (var i = 0; i < Math.min(versionSplit.size(), currentSplit.size()); i++) {
             var versionPart = versionSplit.get(i);
             var currentPart = currentSplit.get(i);
 
-            if (versionPart < currentPart) return false;
-            if (versionPart > currentPart) return true;
+            if (versionPart < currentPart)
+                return false;
+            if (versionPart > currentPart)
+                return true;
         }
 
         return versionSplit.size() > currentSplit.size();
@@ -69,8 +73,10 @@ public class VersionManager {
     public VersionManager(Activity cntx) {
         lastVersion = LASTVERSION_PREF(cntx);
         if (lastVersion.get() == null) {
-            if (TutorialActivity.DONE(cntx).get()) lastVersion.set("<2.12");
-            else markSeen();
+            if (TutorialActivity.DONE(cntx).get())
+                lastVersion.set("<2.12");
+            else
+                markSeen();
         }
 
         var prefs = GenericPref.getPrefs(cntx);
@@ -84,8 +90,7 @@ public class VersionManager {
                 if (!catalog.has(name)) {
                     catalog.put(name, new JSONObject()
                             .put("regex", regex)
-                            .put("action", "checkStatus")
-                    );
+                            .put("action", "checkStatus"));
                 }
                 automationRules.save(catalog);
                 prefs.edit().remove("statusCode_autoCheck").apply();
@@ -108,10 +113,12 @@ public class VersionManager {
     private static final Pattern INTEGER_PATTERN = Pattern.compile("\\d+");
 
     private static List<Integer> split(String version) {
-        if (version == null) return Collections.emptyList();
+        if (version == null)
+            return Collections.emptyList();
         var matcher = INTEGER_PATTERN.matcher(version);
         var parts = new ArrayList<Integer>();
-        while (matcher.find()) parts.add(Integer.parseInt(matcher.group()));
+        while (matcher.find())
+            parts.add(Integer.parseInt(matcher.group()));
         return parts;
     }
 }

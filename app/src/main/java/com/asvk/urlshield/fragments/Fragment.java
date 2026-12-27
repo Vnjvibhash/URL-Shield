@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2/29/24, 1:59 PM
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -30,7 +30,8 @@ public interface Fragment {
     int getLayoutId();
 
     /**
-     * Initializes this module from the given views (generated from {@link #getLayoutId()})
+     * Initializes this module from the given views (generated from
+     * {@link #getLayoutId()})
      *
      * @param views the inflated views
      */

@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -33,8 +33,7 @@ public class Flags {
     /** Default flags (name, on/off). Default visibility is 'hidden' */
     public static final Map<String, Boolean> DEFAULT_STATE = Map.of(
             "ACTIVITY_NEW_TASK", true,
-            "ACTIVITY_EXCLUDE_FROM_RECENTS", false
-    );
+            "ACTIVITY_EXCLUDE_FROM_RECENTS", false);
 
     private static final Set<String> ALL_FLAGS = Set.of(
             "GRANT_READ_URI_PERMISSION",
@@ -68,8 +67,7 @@ public class Flags {
             "ACTIVITY_LAUNCH_ADJACENT",
             "ACTIVITY_MATCH_EXTERNAL",
             "ACTIVITY_REQUIRE_NON_BROWSER",
-            "ACTIVITY_REQUIRE_DEFAULT"
-    );
+            "ACTIVITY_REQUIRE_DEFAULT");
 
     private static final Map<String, Integer> compatibleFlags = new TreeMap<>();
 

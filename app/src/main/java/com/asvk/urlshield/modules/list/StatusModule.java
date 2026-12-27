@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -98,9 +98,8 @@ class StatusDialog extends AModuleDialog {
     private static final String PREVIOUS = "redirected.redirected";
 
     static final List<AutomationRules.Automation<StatusDialog>> AUTOMATIONS = List.of(
-            new AutomationRules.Automation<>("checkStatus", R.string.auto_checkStatus, dialog ->
-                    dialog.check(dialog.getUrlData().disableUpdates))
-    );
+            new AutomationRules.Automation<>("checkStatus", R.string.auto_checkStatus,
+                    dialog -> dialog.check(dialog.getUrlData().disableUpdates)));
 
     private Button check;
     private TextView previous;
@@ -219,7 +218,8 @@ class StatusDialog extends AModuleDialog {
             check.setEnabled(true);
 
             if (!disableUpdates && autoRedir.get() && finalRedirectionUrl != null) {
-                var previousMessage = previous.getText().toString() + (previous.length() == 0 ? "" : "\n") + "--> " + finalMessage;
+                var previousMessage = previous.getText().toString() + (previous.length() == 0 ? "" : "\n") + "--> "
+                        + finalMessage;
                 setUrl(new UrlData(finalRedirectionUrl).putData(PREVIOUS, previousMessage));
             } else {
                 updateRedirect(finalRedirectionUrl);
@@ -233,7 +233,8 @@ class StatusDialog extends AModuleDialog {
             return;
         }
 
-        var text = AndroidUtils.underlineUrl(getActivity().getString(R.string.mStatus_redir, MARKER), redirectionUrl, this::setUrl);
+        var text = AndroidUtils.underlineUrl(getActivity().getString(R.string.mStatus_redir, MARKER), redirectionUrl,
+                this::setUrl);
         AndroidUtils.setHideableText(redirect, text);
     }
 }

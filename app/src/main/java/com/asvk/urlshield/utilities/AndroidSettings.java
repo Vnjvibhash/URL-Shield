@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -69,7 +69,8 @@ public interface AndroidSettings {
                 }
 
                 // explicit light mode (uiMode=NIGHT_NO) or dark mode/device default
-                if ((activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_NO)
+                if ((activity.getResources().getConfiguration().uiMode
+                        & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_NO)
                     yield dialog ? R.style.DialogThemeLight : R.style.ActivityThemeLight;
                 else
                     yield dialog ? R.style.DialogThemeDark : R.style.ActivityThemeDark;
@@ -91,7 +92,10 @@ public interface AndroidSettings {
         cntx.recreate();
     }
 
-    /** Returns true if the activity was reloaded (with {@link AndroidSettings#reload}) and clears the flag */
+    /**
+     * Returns true if the activity was reloaded (with
+     * {@link AndroidSettings#reload}) and clears the flag
+     */
     static boolean wasReloaded(Activity cntx) {
         var intent = cntx.getIntent();
         var reloaded = intent.getBooleanExtra(RELOAD_EXTRA, false);
@@ -99,7 +103,10 @@ public interface AndroidSettings {
         return reloaded;
     }
 
-    /** Registers an activity result to reload if the launched activity is marked as reloading using {@link AndroidSettings#markForReloading(Activity)} */
+    /**
+     * Registers an activity result to reload if the launched activity is marked as
+     * reloading using {@link AndroidSettings#markForReloading(Activity)}
+     */
     static int registerForReloading(ResultCodeInjector resultCodeInjector, Activity cntx) {
         return resultCodeInjector.registerActivityResult((resultCode, data) -> {
             if (resultCode == RELOAD_RESULT_CODE) {
@@ -108,7 +115,10 @@ public interface AndroidSettings {
         });
     }
 
-    /** Makes the activity that launched this one to reload, if registered with {@link AndroidSettings#registerForReloading(ResultCodeInjector, Activity)} */
+    /**
+     * Makes the activity that launched this one to reload, if registered with
+     * {@link AndroidSettings#registerForReloading(ResultCodeInjector, Activity)}
+     */
     static void markForReloading(Activity cntx) {
         cntx.setResult(RELOAD_RESULT_CODE);
     }

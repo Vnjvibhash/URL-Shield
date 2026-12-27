@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -27,14 +27,20 @@ import java.net.URLDecoder;
 /** Static utilities related to urls */
 public interface UrlUtils {
 
-    /** Returns an intent that will open the given [url], with an optional [intentApp] */
+    /**
+     * Returns an intent that will open the given [url], with an optional
+     * [intentApp]
+     */
     static Intent getViewIntent(String url, IntentApp intentApp) {
         var intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-        if (intentApp != null) intent.setComponent(intentApp.getComponent());
+        if (intentApp != null)
+            intent.setComponent(intentApp.getComponent());
         return intent;
     }
 
-    /** Calls URLDecoder.decode but returns the input string if the decoding failed */
+    /**
+     * Calls URLDecoder.decode but returns the input string if the decoding failed
+     */
     static String decode(String string) {
         try {
             return URLDecoder.decode(string, sUTF_8);

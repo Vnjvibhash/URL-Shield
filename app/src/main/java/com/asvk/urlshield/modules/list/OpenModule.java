@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -52,7 +52,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-/** This module contains open, browser-selector, ctabs, incognito, copy and share buttons */
+/**
+ * This module contains open, browser-selector, ctabs, incognito, copy and share
+ * buttons
+ */
 public class OpenModule extends AModuleData {
 
     public static BoolPref CLOSEOPEN_PREF(Context cntx) {
@@ -104,21 +107,19 @@ class OpenDialog extends AModuleDialog {
             new AutomationRules.Automation<>("open", R.string.auto_open, (dialog, args) -> {
                 var component = args.optString("component");
                 var packageName = args.optString("package");
-                if (component.isEmpty() && packageName.isEmpty()) dialog.openUrl(0);
-                else dialog.openUrl(
-                        component.isEmpty() ? null : ComponentName.unflattenFromString(component),
-                        packageName.isEmpty() ? null : packageName);
+                if (component.isEmpty() && packageName.isEmpty())
+                    dialog.openUrl(0);
+                else
+                    dialog.openUrl(
+                            component.isEmpty() ? null : ComponentName.unflattenFromString(component),
+                            packageName.isEmpty() ? null : packageName);
             }),
-            new AutomationRules.Automation<>("share", R.string.auto_share, dialog ->
-                    dialog.shareUtility.shareUrl()),
-            new AutomationRules.Automation<>("copy", R.string.auto_copy, dialog ->
-                    dialog.shareUtility.copyUrl()),
-            new AutomationRules.Automation<>("ctabs", R.string.auto_ctabs, dialog ->
-                    dialog.cTabs.setState(true)),
-            new AutomationRules.Automation<>("incognito", R.string.auto_incognito, dialog ->
-                    dialog.incognito.setState(true)),
-            new AutomationRules.Automation<>("close", R.string.auto_close, dialog -> dialog.getActivity().finish())
-    );
+            new AutomationRules.Automation<>("share", R.string.auto_share, dialog -> dialog.shareUtility.shareUrl()),
+            new AutomationRules.Automation<>("copy", R.string.auto_copy, dialog -> dialog.shareUtility.copyUrl()),
+            new AutomationRules.Automation<>("ctabs", R.string.auto_ctabs, dialog -> dialog.cTabs.setState(true)),
+            new AutomationRules.Automation<>("incognito", R.string.auto_incognito,
+                    dialog -> dialog.incognito.setState(true)),
+            new AutomationRules.Automation<>("close", R.string.auto_close, dialog -> dialog.getActivity().finish()));
 
     private final BoolPref closeOpenPref;
     private final BoolPref noReferrerPref;
@@ -233,7 +234,8 @@ class OpenDialog extends AModuleDialog {
     }
 
     private void selectApp(int index) {
-        if (intentApps == null || index < 0 || index >= intentApps.size()) return;
+        if (intentApps == null || index < 0 || index >= intentApps.size())
+            return;
         selectedIndex = index;
         var app = intentApps.get(index);
         var label = getActivity().getString(R.string.mOpen_with, app.getLabel(getActivity()));
@@ -248,7 +250,8 @@ class OpenDialog extends AModuleDialog {
 
         if (pkg.startsWith("com.android.chrome") || pkg.startsWith("com.chrome.") || label.contains("chrome")) {
             browserIcon.setImageResource(R.drawable.chrome);
-        } else if (pkg.startsWith("com.microsoft.emmx") || pkg.startsWith("com.microsoft.bing") || label.contains("edge") || label.contains("bing")) {
+        } else if (pkg.startsWith("com.microsoft.emmx") || pkg.startsWith("com.microsoft.bing")
+                || label.contains("edge") || label.contains("bing")) {
             browserIcon.setImageResource(R.drawable.ms_edge);
         } else if (pkg.startsWith("com.opera.") || label.contains("opera")) {
             browserIcon.setImageResource(R.drawable.opera);
@@ -265,7 +268,8 @@ class OpenDialog extends AModuleDialog {
     }
 
     private void openUrl(int index) {
-        if (intentApps == null || index < 0 || index >= intentApps.size()) return;
+        if (intentApps == null || index < 0 || index >= intentApps.size())
+            return;
         var chosenComponent = intentApps.get(index).getComponent();
 
         lastOpened.prefer(chosenComponent, intentApps, getUrl());
@@ -286,7 +290,8 @@ class OpenDialog extends AModuleDialog {
         incognito.apply(intent);
         Flags.applyGlobalFlags(intent, this);
 
-        if (component != null) rejectionDetector.markAsOpen(getUrl(), component);
+        if (component != null)
+            rejectionDetector.markAsOpen(getUrl(), component);
 
         PackageUtils.startActivity(intent, R.string.toast_noApp, getActivity());
 

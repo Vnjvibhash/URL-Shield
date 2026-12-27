@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -37,12 +37,16 @@ public abstract class AModuleDialog implements Fragment {
 
     /**
      * Analyze and optionally modify an url.
-     * To modify the url call the setNewUrl callback. It returns true iff you can stop processing changes.
+     * To modify the url call the setNewUrl callback. It returns true iff you can
+     * stop processing changes.
      */
     public void onModifyUrl(UrlData urlData, Function<UrlData, Boolean> setNewUrl) {
     }
 
-    /** Update UI and all needed for this final url. This will only be called for the final shown url. */
+    /**
+     * Update UI and all needed for this final url. This will only be called for the
+     * final shown url.
+     */
     public void onDisplayUrl(UrlData urlData) {
     }
 

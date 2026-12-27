@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -30,38 +30,33 @@ import org.json.JSONObject;
  */
 public class HostsCatalog extends JsonCatalog {
 
-    public HostsCatalog(Activity cntx) {
-        super(cntx, "hosts", R.string.mHosts_editor);
-    }
+        public HostsCatalog(Activity cntx) {
+                super(cntx, "hosts", R.string.mHosts_editor);
+        }
 
-    @Override
-    public JSONObject buildBuiltIn(Context cntx) throws JSONException {
-        return new JSONObject()
-                .put(cntx.getString(R.string.mHosts_malware), new JSONObject()
-                        .put("color", "#80E91E63")
-                        .put("file", "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts")
-                )
-                .put(cntx.getString(R.string.mHosts_fakenews), new JSONObject()
-                        .put("color", "#803C1E1E")
-                        .put("file", "https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/fakenews/hosts")
-                        .put("replace", false)
-                )
-                .put(cntx.getString(R.string.mHosts_gambling), new JSONObject()
-                        .put("color", "#80483360")
-                        .put("file", "https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/gambling/hosts")
-                        .put("replace", false)
-                )
-                .put(cntx.getString(R.string.mHosts_adult), new JSONObject()
-                        .put("color", "#80603351")
-                        .put("file", "https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/porn/hosts")
-                        .put("replace", false)
-                )
-                .put(cntx.getString(R.string.vivekajee), new JSONObject()
-                        .put("color", "#FCDABA")
-                        .put("hosts", new JSONArray()
-                                .put("vivekajee.in")
-                                .put("vnjvibhash.github.io"))
-                        .put("enabled", false)
-                );
-    }
+        @Override
+        public JSONObject buildBuiltIn(Context cntx) throws JSONException {
+                return new JSONObject()
+                                .put(cntx.getString(R.string.mHosts_malware), new JSONObject()
+                                                .put("color", "#80E91E63")
+                                                .put("file", "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts"))
+                                .put(cntx.getString(R.string.mHosts_fakenews), new JSONObject()
+                                                .put("color", "#803C1E1E")
+                                                .put("file", "https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/fakenews/hosts")
+                                                .put("replace", false))
+                                .put(cntx.getString(R.string.mHosts_gambling), new JSONObject()
+                                                .put("color", "#80483360")
+                                                .put("file", "https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/gambling/hosts")
+                                                .put("replace", false))
+                                .put(cntx.getString(R.string.mHosts_adult), new JSONObject()
+                                                .put("color", "#80603351")
+                                                .put("file", "https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/porn/hosts")
+                                                .put("replace", false))
+                                .put(cntx.getString(R.string.vivekajee), new JSONObject()
+                                                .put("color", "#FCDABA")
+                                                .put("hosts", new JSONArray()
+                                                                .put("vivekajee.in")
+                                                                .put("vnjvibhash.github.io"))
+                                                .put("enabled", false));
+        }
 }

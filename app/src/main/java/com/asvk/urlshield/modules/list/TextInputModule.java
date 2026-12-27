@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -94,7 +94,8 @@ class TextInputDialog extends AModuleDialog {
             txt_url.setTypeface(MONOSPACE);
         }
 
-        AndroidUtils.setOnClickWithPositionListener(txt_url, cursor -> showEditor(txt_url.getOffsetForPosition(cursor.first, cursor.second)));
+        AndroidUtils.setOnClickWithPositionListener(txt_url,
+                cursor -> showEditor(txt_url.getOffsetForPosition(cursor.first, cursor.second)));
 
         txt_url.setOnLongClickListener(v -> {
             showEditor(-1);
@@ -108,12 +109,16 @@ class TextInputDialog extends AModuleDialog {
         editText.setImeOptions(IME_ACTION_DONE);
         editText.setInputType(TYPE_TEXT_VARIATION_URI);
         editText.setSingleLine(false);
-        if (monospacePref.get()) editText.setTypeface(MONOSPACE);
-        if (position >= 0 && position <= editText.length()) editText.setSelection(position);
-        else editText.setSelection(0, editText.length());
+        if (monospacePref.get())
+            editText.setTypeface(MONOSPACE);
+        if (position >= 0 && position <= editText.length())
+            editText.setSelection(position);
+        else
+            editText.setSelection(0, editText.length());
         editText.requestFocus();
 
-        DialogInterface.OnClickListener accept = (d, w) -> setUrl(new UrlData(editText.getText().toString()).disableUpdates());
+        DialogInterface.OnClickListener accept = (d,
+                w) -> setUrl(new UrlData(editText.getText().toString()).disableUpdates());
         var dialog = new AlertDialog.Builder(getActivity())
                 .setView(editText)
                 .setPositiveButton(android.R.string.ok, accept)
@@ -124,7 +129,8 @@ class TextInputDialog extends AModuleDialog {
         AndroidUtils.setSoftInputResize(dialog, true);
 
         editText.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == IME_ACTION_DONE || (event != null && event.getAction() == ACTION_DOWN && event.getKeyCode() == KEYCODE_ENTER)) {
+            if (actionId == IME_ACTION_DONE
+                    || (event != null && event.getAction() == ACTION_DOWN && event.getKeyCode() == KEYCODE_ENTER)) {
                 accept.onClick(null, 0);
                 dialog.dismiss();
                 return true;
@@ -148,13 +154,16 @@ class TextInputDialog extends AModuleDialog {
             if (start != -1) {
                 start += 3;
                 var end = rawUri.indexOf("/", start);
-                if (end == -1) end = rawUri.length();
+                if (end == -1)
+                    end = rawUri.length();
 
                 var userinfo = rawUri.indexOf("@", start);
-                if (userinfo != -1 && userinfo < end) start = userinfo + 1;
+                if (userinfo != -1 && userinfo < end)
+                    start = userinfo + 1;
 
                 var port = rawUri.lastIndexOf(":", end);
-                if (port != -1 && port > start) end = port;
+                if (port != -1 && port > start)
+                    end = port;
 
                 str.setSpan(new StyleSpan(BOLD), start, end, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             }
@@ -164,7 +173,8 @@ class TextInputDialog extends AModuleDialog {
 
         try {
             var start = rawUri.indexOf("?");
-            if (start == -1) start = rawUri.indexOf("#");
+            if (start == -1)
+                start = rawUri.indexOf("#");
             if (start != -1) {
                 str.setSpan(new StyleSpan(ITALIC), start, rawUri.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             }

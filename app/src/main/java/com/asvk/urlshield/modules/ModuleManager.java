@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -61,7 +61,8 @@ public class ModuleManager {
         modules.add(new PatternModule());
         modules.add(new HostsModule());
         modules.add(new WebhookModule());
-        // new modules enabled by default should preferably be added directly above this line
+        // new modules enabled by default should preferably be added directly above this
+        // line
         modules.add(new RedirectModule());
         modules.add(new FlagsModule());
         modules.add(new DebugModule());
@@ -69,7 +70,8 @@ public class ModuleManager {
         modules.add(new OpenModule());
         modules.add(new ChangeLogModule());
 
-        // by default the drawer module should not hide other modules, so it must be the last
+        // by default the drawer module should not hide other modules, so it must be the
+        // last
         modules.add(new DrawerModule());
     }
 
@@ -91,7 +93,10 @@ public class ModuleManager {
 
     private static final String DECORATIONS_PREF_SUFFIX = "_decorate";
 
-    /** Returns a preference to indicate if decorations are shown or not for a specific module */
+    /**
+     * Returns a preference to indicate if decorations are shown or not for a
+     * specific module
+     */
     public static BoolPref getDecorationsPrefOfModule(AModuleData module, Context cntx) {
         return new BoolPref(module.getId() + DECORATIONS_PREF_SUFFIX, false, cntx);
     }

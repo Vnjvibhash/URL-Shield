@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -57,20 +57,23 @@ public interface Connection {
 
         /** Adds a header to the connection */
         public Request addHeader(String header, String value) {
-            if (connection == null) return this;
+            if (connection == null)
+                return this;
             connection.setRequestProperty(header, value);
             return this;
         }
 
         /** Marks this request as accepting json */
         public Request acceptJson() {
-            if (connection != null) connection.setRequestProperty("accept", "application/json");
+            if (connection != null)
+                connection.setRequestProperty("accept", "application/json");
             return this;
         }
 
         /** Connects and posts a string as body */
         public Response postString(String body) {
-            if (connection == null) return new Response(null);
+            if (connection == null)
+                return new Response(null);
 
             connection.setDoOutput(true);
             try (var writer = new OutputStreamWriter(connection.getOutputStream())) {
@@ -85,21 +88,24 @@ public interface Connection {
 
         /** Connects and posts a json string as body */
         public Response postJSONString(String jsonString) {
-            if (connection == null) return new Response(null);
+            if (connection == null)
+                return new Response(null);
             connection.setRequestProperty("Content-Type", "application/json");
             return postString(jsonString);
         }
 
         /** Connects and posts a key=value collection as body */
         public Response postFormUrlEncoded(Map<String, String> form) {
-            if (connection == null) return new Response(null);
+            if (connection == null)
+                return new Response(null);
 
             addHeader("content-type", "application/x-www-form-urlencoded");
 
             try {
                 var body = new StringBuilder();
                 for (var param : form.entrySet()) {
-                    if (body.length() != 0) body.append('&');
+                    if (body.length() != 0)
+                        body.append('&');
                     body.append(URLEncoder.encode(param.getKey(), sUTF_8));
                     body.append('=');
                     body.append(URLEncoder.encode(param.getValue(), sUTF_8));
@@ -113,7 +119,8 @@ public interface Connection {
 
         /** Performs the connection */
         public Response connect() {
-            if (connection == null) return new Response(null);
+            if (connection == null)
+                return new Response(null);
             try {
                 connection.connect();
                 return new Response(connection);
@@ -133,7 +140,8 @@ public interface Connection {
 
         /** Returns the status code, or -1 if something failed */
         public int getStatusCode() {
-            if (connection == null) return -1;
+            if (connection == null)
+                return -1;
 
             try {
                 return connection.getResponseCode();
@@ -146,7 +154,8 @@ public interface Connection {
 
         /** Returns the result as string, or null if something failed */
         public String getResultAsString() {
-            if (connection == null) return null;
+            if (connection == null)
+                return null;
 
             try {
                 return StreamUtils.inputStream2String(getStream());
@@ -160,7 +169,8 @@ public interface Connection {
         /** Returns the result as json, or null if something failed */
         public JSONObject getResultAsJson() {
             var string = getResultAsString();
-            if (string == null) return null;
+            if (string == null)
+                return null;
             try {
                 return new JSONObject(string);
             } catch (JSONException e) {

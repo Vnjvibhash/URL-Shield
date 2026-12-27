@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -23,7 +23,10 @@ import android.widget.Toast;
 /** Static utilities related to packages */
 public interface PackageUtils {
 
-    /** Wrapper for {@link Context#startActivity(Intent)} to catch thrown exceptions and show a toast instead */
+    /**
+     * Wrapper for {@link Context#startActivity(Intent)} to catch thrown exceptions
+     * and show a toast instead
+     */
     static void startActivity(Intent intent, int toastError, Context cntx) {
         try {
             cntx.startActivity(intent);
@@ -32,7 +35,10 @@ public interface PackageUtils {
         }
     }
 
-    /** Wrapper for {@link Activity#startActivityForResult(Intent, int)} to catch thrown exceptions and show a toast instead */
+    /**
+     * Wrapper for {@link Activity#startActivityForResult(Intent, int)} to catch
+     * thrown exceptions and show a toast instead
+     */
     static void startActivityForResult(Intent intent, int requestCode, int toastError, Activity cntx) {
         try {
             cntx.startActivityForResult(intent, requestCode);

@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -140,21 +140,23 @@ class VirusTotalConfig extends AModuleConfig {
                     testing.setVisibility(View.GONE);
                     test.setEnabled(true);
                     edit_key.setEnabled(true);
-                    if (user == null) result.setText(R.string.mVT_error);
-                    else result.setText(getActivity().getString(R.string.mVT_validKey, user));
+                    if (user == null)
+                        result.setText(R.string.mVT_error);
+                    else
+                        result.setText(getActivity().getString(R.string.mVT_validKey, user));
                 });
             }).start();
         });
 
-        views.<TextView>findViewById(R.id.label).setText(getStringWithPlaceholder(getActivity(), R.string.mVT_desc, R.string.vtLogin_url));
+        views.<TextView>findViewById(R.id.label)
+                .setText(getStringWithPlaceholder(getActivity(), R.string.mVT_desc, R.string.vtLogin_url));
     }
 }
 
 class VirusTotalDialog extends AModuleDialog {
 
     static final List<AutomationRules.Automation<VirusTotalDialog>> AUTOMATIONS = List.of(
-            new AutomationRules.Automation<>("scan", R.string.auto_scan, VirusTotalDialog::scanOrCancel)
-    );
+            new AutomationRules.Automation<>("scan", R.string.auto_scan, VirusTotalDialog::scanOrCancel));
 
     private static final int RETRY_TIMEOUT = 5000;
     private Button btn_scan;
@@ -239,7 +241,9 @@ class VirusTotalDialog extends AModuleDialog {
     private void updateUI() {
         if (scanState != IDLE) {
             btn_scan.setText(R.string.mVT_cancel);
-            setResult(getActivity().getString(scanState == SCANNING ? R.string.mVT_scanning : R.string.mStatus_checking), 0);
+            setResult(
+                    getActivity().getString(scanState == SCANNING ? R.string.mVT_scanning : R.string.mStatus_checking),
+                    0);
             btn_scan.setEnabled(true);
         } else {
             btn_scan.setText(R.string.mVT_scan);
@@ -253,11 +257,14 @@ class VirusTotalDialog extends AModuleDialog {
                 } else {
                     btn_scan.setEnabled(false);
                     if (result.detectionsPositive > 2) {
-                        setResult(getActivity().getString(R.string.mVT_badUrl, result.detectionsPositive, result.detectionsTotal, result.date), R.color.bad);
+                        setResult(getActivity().getString(R.string.mVT_badUrl, result.detectionsPositive,
+                                result.detectionsTotal, result.date), R.color.bad);
                     } else if (result.detectionsPositive > 0) {
-                        setResult(getActivity().getString(R.string.mVT_warningUrl, result.detectionsPositive, result.detectionsTotal, result.date), R.color.warning);
+                        setResult(getActivity().getString(R.string.mVT_warningUrl, result.detectionsPositive,
+                                result.detectionsTotal, result.date), R.color.warning);
                     } else {
-                        setResult(getActivity().getString(R.string.mVT_goodUrl, result.detectionsTotal, result.date), R.color.good);
+                        setResult(getActivity().getString(R.string.mVT_goodUrl, result.detectionsTotal, result.date),
+                                R.color.good);
                     }
                 }
             }
@@ -274,7 +281,8 @@ class VirusTotalDialog extends AModuleDialog {
     }
 
     private void showInfo(boolean debug) {
-        if (result == null || result.error != null) return;
+        if (result == null || result.error != null)
+            return;
 
         new AlertDialog.Builder(getActivity())
                 .setTitle(R.string.mVT_name)

@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 3/2/24, 12:59 PM
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -27,7 +27,8 @@ import com.asvk.urlshield.utilities.generics.GenericPref;
 /**
  * Empty service for fake custom tabs.
  * <p>
- * referrer: <a href="https://chromium.googlesource.com/chromium/src/+/b71e98cdf14f18cb967a73857826f6e8c568cea0/chrome/android/java/src/org/chromium/chrome/browser/customtabs/CustomTabsConnectionService.java">...</a>
+ * referrer: <a href=
+ * "https://chromium.googlesource.com/chromium/src/+/b71e98cdf14f18cb967a73857826f6e8c568cea0/chrome/android/java/src/org/chromium/chrome/browser/customtabs/CustomTabsConnectionService.java">...</a>
  */
 
 public class CustomTabs extends Service {
@@ -58,58 +59,61 @@ public class CustomTabs extends Service {
     public IBinder onBind(Intent intent) {
         log("onBind\n" + intent.toUri(0)); // a toast here, for some reason, isn't shown and later it crashes
         return null;
-//        return new IBinder() {
-//            @Override
-//            public String getInterfaceDescriptor() throws RemoteException {
-//                log("getInterfaceDescriptor");
-//                return null;
-//            }
-//
-//            @Override
-//            public boolean pingBinder() {
-//                log("pingBinder");
-//                return false;
-//            }
-//
-//            @Override
-//            public boolean isBinderAlive() {
-//                log("isBinderAlive");
-//                return false;
-//            }
-//
-//            @Override
-//            public IInterface queryLocalInterface(String descriptor) {
-//                log("queryLocalInterface");
-//                return null;
-//            }
-//
-//            @Override
-//            public void dump(FileDescriptor fd, String[] args) throws RemoteException {
-//                log("dump");
-//            }
-//
-//            @Override
-//            public void dumpAsync(FileDescriptor fd, String[] args) throws RemoteException {
-//                log("dumpAsync");
-//            }
-//
-//            @Override
-//            public boolean transact(int code, Parcel data, Parcel reply, int flags) throws RemoteException {
-//                log("transact");
-//                return false;
-//            }
-//
-//            @Override
-//            public void linkToDeath(DeathRecipient recipient, int flags) throws RemoteException {
-//                log("linkToDeath");
-//            }
-//
-//            @Override
-//            public boolean unlinkToDeath(DeathRecipient recipient, int flags) {
-//                log("unlinkToDeath");
-//                return false;
-//            }
-//        };
+        // return new IBinder() {
+        // @Override
+        // public String getInterfaceDescriptor() throws RemoteException {
+        // log("getInterfaceDescriptor");
+        // return null;
+        // }
+        //
+        // @Override
+        // public boolean pingBinder() {
+        // log("pingBinder");
+        // return false;
+        // }
+        //
+        // @Override
+        // public boolean isBinderAlive() {
+        // log("isBinderAlive");
+        // return false;
+        // }
+        //
+        // @Override
+        // public IInterface queryLocalInterface(String descriptor) {
+        // log("queryLocalInterface");
+        // return null;
+        // }
+        //
+        // @Override
+        // public void dump(FileDescriptor fd, String[] args) throws RemoteException {
+        // log("dump");
+        // }
+        //
+        // @Override
+        // public void dumpAsync(FileDescriptor fd, String[] args) throws
+        // RemoteException {
+        // log("dumpAsync");
+        // }
+        //
+        // @Override
+        // public boolean transact(int code, Parcel data, Parcel reply, int flags)
+        // throws RemoteException {
+        // log("transact");
+        // return false;
+        // }
+        //
+        // @Override
+        // public void linkToDeath(DeathRecipient recipient, int flags) throws
+        // RemoteException {
+        // log("linkToDeath");
+        // }
+        //
+        // @Override
+        // public boolean unlinkToDeath(DeathRecipient recipient, int flags) {
+        // log("unlinkToDeath");
+        // return false;
+        // }
+        // };
     }
 
     // ------------------- logging -------------------

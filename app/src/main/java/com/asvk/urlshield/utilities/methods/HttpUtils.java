@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -46,8 +46,7 @@ public class HttpUtils {
         return Pair.create(conn.getResponseCode(), StreamUtils.inputStream2String(
                 conn.getResponseCode() >= 200 && conn.getResponseCode() < 300
                         ? conn.getInputStream()
-                        : conn.getErrorStream()
-        ));
+                        : conn.getErrorStream()));
     }
 
     /** GETs an URL and streams its lines. */

@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -34,7 +34,8 @@ import java.util.Map;
 public class IntentApp {
 
     /**
-     * Returns a list of packages that can open an intent, removing this app from the list.
+     * Returns a list of packages that can open an intent, removing this app from
+     * the list.
      */
     public static List<IntentApp> getOtherPackages(Intent baseIntent, Context cntx) {
         var resolveInfos = cntx.getPackageManager().queryIntentActivities(baseIntent, PackageManager.MATCH_ALL);
@@ -85,7 +86,8 @@ public class IntentApp {
             case NORMAL -> 20;
             case BIG -> 30;
         };
-        if (dp == 0) return null;
+        if (dp == 0)
+            return null;
 
         var cacheKey = Pair.create(getComponent(), dp);
         if (!iconsCache.containsKey(cacheKey)) {

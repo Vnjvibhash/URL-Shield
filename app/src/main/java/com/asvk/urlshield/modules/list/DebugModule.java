@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -90,9 +90,7 @@ class DebugDialog extends AModuleDialog {
             new AutomationRules.Automation<>(
                     "toast",
                     R.string.auto_toast,
-                    ((t, args) -> Toast.makeText(t.getActivity(), args.optString("text"), Toast.LENGTH_SHORT).show())
-            )
-    );
+                    ((t, args) -> Toast.makeText(t.getActivity(), args.optString("text"), Toast.LENGTH_SHORT).show())));
 
     public static final String SEPARATOR = "";
     private TextView data;
@@ -121,7 +119,8 @@ class DebugDialog extends AModuleDialog {
                 SEPARATOR,
 
                 "queryIntentActivities:",
-                IntentApp.getOtherPackages(new Intent(Intent.ACTION_VIEW, Uri.parse(getUrl())), getActivity()).toString(),
+                IntentApp.getOtherPackages(new Intent(Intent.ACTION_VIEW, Uri.parse(getUrl())), getActivity())
+                        .toString(),
 
                 SEPARATOR,
 
@@ -130,8 +129,7 @@ class DebugDialog extends AModuleDialog {
                         new ComponentName(getActivity(), MainDialog.class.getName()),
                         null,
                         new Intent(Intent.ACTION_VIEW, Uri.parse(getUrl())),
-                        PackageManager.MATCH_ALL
-                ).toString(),
+                        PackageManager.MATCH_ALL).toString(),
 
                 SEPARATOR,
 
@@ -146,8 +144,7 @@ class DebugDialog extends AModuleDialog {
                 SEPARATOR,
 
                 "Referrer:",
-                requireNonNullElse(AndroidUtils.getReferrer(getActivity()), "null")
-        )));
+                requireNonNullElse(AndroidUtils.getReferrer(getActivity()), "null"))));
     }
 
     @Override

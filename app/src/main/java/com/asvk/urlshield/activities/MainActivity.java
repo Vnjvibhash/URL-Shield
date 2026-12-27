@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -95,8 +95,7 @@ public class MainActivity extends Activity {
                 new Intent(this, SettingsActivity.class),
                 AndroidSettings.registerForReloading(resultCodeInjector, this),
                 R.string.toast_noApp,
-                this
-        );
+                this);
     }
 
     public void openAbout(View view) {
@@ -105,11 +104,11 @@ public class MainActivity extends Activity {
 
     public void openSample(View view) {
         PackageUtils.startActivity(new Intent(Intent.ACTION_VIEW,
-                Uri.parse(getString(R.string.sample_url))
-        ).setPackage(getPackageName()), R.string.toast_noApp, this);
+                Uri.parse(getString(R.string.sample_url))).setPackage(getPackageName()), R.string.toast_noApp, this);
     }
 
     public void aboutToast(View view) {
-        Toast.makeText(this, getString(R.string.app_name) + " - " + getString(R.string.vivekajee), Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, getString(R.string.app_name) + " - " + getString(R.string.vivekajee), Toast.LENGTH_SHORT)
+                .show();
     }
 }

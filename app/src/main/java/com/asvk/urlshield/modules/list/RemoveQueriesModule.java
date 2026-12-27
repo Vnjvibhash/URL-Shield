@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -38,7 +38,8 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * This module removes queries "?foo=bar" from an url (deprecated in favor of UriPartsModule).
+ * This module removes queries "?foo=bar" from an url (deprecated in favor of
+ * UriPartsModule).
  */
 public class RemoveQueriesModule extends AModuleData {
 
@@ -110,8 +111,7 @@ class RemoveQueriesDialog extends AModuleDialog {
         } else {
             info.setText(parts.queriesSize() == 1
                     ? getActivity().getString(R.string.mRemove_found1)
-                    : getActivity().getString(R.string.mRemove_found, parts.queriesSize())
-            );
+                    : getActivity().getString(R.string.mRemove_found, parts.queriesSize()));
             AndroidUtils.setAsClickable(info);
             remove.setEnabled(true);
             setVisibility(true);
@@ -123,8 +123,7 @@ class RemoveQueriesDialog extends AModuleDialog {
                 var button = button_text.<Button>findViewById(R.id.button);
                 button.setText(queryName.isEmpty()
                         ? getActivity().getString(R.string.mRemove_empty)
-                        : getActivity().getString(R.string.mRemove_one, queryName)
-                );
+                        : getActivity().getString(R.string.mRemove_one, queryName));
                 var finalI = i;
                 button.setOnClickListener(v -> setUrl(parts.getUrlWithoutQuery(finalI)));
 
@@ -143,7 +142,7 @@ class RemoveQueriesDialog extends AModuleDialog {
         info.setCompoundDrawablesRelativeWithIntrinsicBounds(
                 box.getChildCount() == 0 ? 0
                         : box.getVisibility() == View.VISIBLE ? R.drawable.arrow_down
-                        : R.drawable.arrow_right,
+                                : R.drawable.arrow_right,
                 0, 0, 0);
     }
 
@@ -174,7 +173,8 @@ class RemoveQueriesDialog extends AModuleDialog {
 
         public String getQueryValue(int index) {
             var split = splitFix(queries.get(index), "=");
-            if (split.size() <= 1) return "";
+            if (split.size() <= 1)
+                return "";
             return decode(split.get(1));
         }
 

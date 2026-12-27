@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -112,7 +112,8 @@ class UriPartsDialog extends AModuleDialog {
                     var builder = uri.buildUpon();
                     builder.path(null);
                     for (int newI = 0; newI < pathSegments.size(); newI++) {
-                        if (newI != removeI) builder.appendPath(pathSegments.get(newI));
+                        if (newI != removeI)
+                            builder.appendPath(pathSegments.get(newI));
                     }
                     return builder.build().toString();
                 });
@@ -124,14 +125,17 @@ class UriPartsDialog extends AModuleDialog {
             var queries = addGroup(R.string.mParts_parameters, parameters.size(), uri.buildUpon().query(null));
             for (var i = 0; i < parameters.size(); i++) {
                 int removeI = i;
-                addPart(UrlUtils.decode(parameters.get(i).mParameter), UrlUtils.decode(parameters.get(i).mValue), queries, () -> {
-                    var builder = uri.buildUpon();
-                    builder.query(null);
-                    for (var newI = 0; newI < parameters.size(); newI++) {
-                        if (newI != removeI) builder.appendQueryParameter(UrlUtils.decode(parameters.get(newI).mParameter), UrlUtils.decode(parameters.get(newI).mValue));
-                    }
-                    return builder.build().toString();
-                });
+                addPart(UrlUtils.decode(parameters.get(i).mParameter), UrlUtils.decode(parameters.get(i).mValue),
+                        queries, () -> {
+                            var builder = uri.buildUpon();
+                            builder.query(null);
+                            for (var newI = 0; newI < parameters.size(); newI++) {
+                                if (newI != removeI)
+                                    builder.appendQueryParameter(UrlUtils.decode(parameters.get(newI).mParameter),
+                                            UrlUtils.decode(parameters.get(newI).mValue));
+                            }
+                            return builder.build().toString();
+                        });
             }
         }
 
@@ -155,8 +159,10 @@ class UriPartsDialog extends AModuleDialog {
         AndroidUtils.setAsClickable(name_view);
 
         var delete_view = title.<Button>findViewById(R.id.delete);
-        if (onDelete == null) delete_view.setVisibility(View.GONE);
-        else delete_view.setOnClickListener(v -> setUrl(onDelete.build().toString()));
+        if (onDelete == null)
+            delete_view.setVisibility(View.GONE);
+        else
+            delete_view.setOnClickListener(v -> setUrl(onDelete.build().toString()));
 
         var groupId = getActivity().getResources().getResourceEntryName(name);
         var group = Inflater.<LinearLayout>inflate(R.layout.dialog_parts, box);
@@ -166,9 +172,9 @@ class UriPartsDialog extends AModuleDialog {
                 v -> JavaUtils.toggleContains(expandedGroups, groupId),
                 v -> {
                     group.setVisibility(expandedGroups.contains(groupId) ? View.VISIBLE : View.GONE);
-                    name_view.setCompoundDrawablesRelativeWithIntrinsicBounds(expandedGroups.contains(groupId) ? R.drawable.arrow_down : R.drawable.arrow_right, 0, 0, 0);
-                }
-        );
+                    name_view.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                            expandedGroups.contains(groupId) ? R.drawable.arrow_down : R.drawable.arrow_right, 0, 0, 0);
+                });
 
         return group;
     }
@@ -178,12 +184,14 @@ class UriPartsDialog extends AModuleDialog {
     }
 
     private void addPart(String name, String value, LinearLayout container, Supplier<String> onDelete) {
-        if (value == null) return;
+        if (value == null)
+            return;
         var part = Inflater.inflate(R.layout.uri_part, container);
 
         var key_view = part.<TextView>findViewById(R.id.key);
         key_view.setText(name.isEmpty() ? getActivity().getString(R.string.mParts_empty) : name);
-        if (!name.isEmpty()) key_view.setOnLongClickListener(longTapToCopy);
+        if (!name.isEmpty())
+            key_view.setOnLongClickListener(longTapToCopy);
 
         var value_view = part.<TextView>findViewById(R.id.value);
         value_view.setText(value);

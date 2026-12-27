@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -82,12 +82,12 @@ public class MainDialog extends Activity {
         }
         urlData = newUrlData;
 
-        main_loop:
-        while (true) {
+        main_loop: while (true) {
             updating++;
 
             for (var module : modules.keySet()) {
-                if (!urlData.triggerOwn && module == urlData.trigger) continue;
+                if (!urlData.triggerOwn && module == urlData.trigger)
+                    continue;
                 try {
                     module.onPrepareUrl(urlData);
                 } catch (Exception e) {
@@ -96,9 +96,10 @@ public class MainDialog extends Activity {
             }
 
             for (var module : modules.keySet()) {
-                if (!urlData.triggerOwn && module == urlData.trigger) continue;
+                if (!urlData.triggerOwn && module == urlData.trigger)
+                    continue;
                 try {
-                    var modifiedUrlData = new UrlData[]{null};
+                    var modifiedUrlData = new UrlData[] { null };
                     module.onModifyUrl(urlData, newUrl -> {
                         if (!urlData.disableUpdates && updating < MAX_UPDATES) {
                             modifiedUrlData[0] = newUrl;
@@ -118,7 +119,8 @@ public class MainDialog extends Activity {
             }
 
             for (var module : modules.keySet()) {
-                if (!urlData.triggerOwn && module == urlData.trigger) continue;
+                if (!urlData.triggerOwn && module == urlData.trigger)
+                    continue;
                 try {
                     module.onDisplayUrl(urlData);
                 } catch (Exception e) {
@@ -127,7 +129,8 @@ public class MainDialog extends Activity {
             }
 
             for (var module : modules.keySet()) {
-                if (!urlData.triggerOwn && module == urlData.trigger) continue;
+                if (!urlData.triggerOwn && module == urlData.trigger)
+                    continue;
                 try {
                     module.onFinishUrl();
                 } catch (Exception e) {
@@ -141,7 +144,8 @@ public class MainDialog extends Activity {
                         var action = automations.get(automationKey);
                         if (action == null) {
                             if (automationRules.automationsShowErrorToast.get()) {
-                                Toast.makeText(this, getString(R.string.auto_notFound, automationKey), Toast.LENGTH_LONG).show();
+                                Toast.makeText(this, getString(R.string.auto_notFound, automationKey),
+                                        Toast.LENGTH_LONG).show();
                             }
                         } else {
                             try {
@@ -247,7 +251,8 @@ public class MainDialog extends Activity {
         var middleModules = ModuleManager.getModules(false, this);
         for (var module : middleModules) {
             initializeModule(module, placeOnDrawer);
-            if (module instanceof DrawerModule) placeOnDrawer = true;
+            if (module instanceof DrawerModule)
+                placeOnDrawer = true;
         }
 
         if (ll_main.getChildCount() == 0) {
@@ -267,7 +272,8 @@ public class MainDialog extends Activity {
             var views = new ArrayList<View>();
             var ll = drawer ? ll_drawer : ll_main;
             if (layoutId >= 0) {
-                if (ll_main.getChildCount() != 0) views.add(addSeparator(ll));
+                if (ll_main.getChildCount() != 0)
+                    views.add(addSeparator(ll));
 
                 ViewGroup parent;
                 if (ModuleManager.getDecorationsPrefOfModule(moduleData, this).get()) {
@@ -308,21 +314,25 @@ public class MainDialog extends Activity {
 
     private Set<String> getOpenUrl() {
         var intent = getIntent();
-        if (intent == null) return Collections.emptySet();
+        if (intent == null)
+            return Collections.emptySet();
 
         var action = intent.getAction();
         if (Intent.ACTION_SEND.equals(action)) {
             var sharedText = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
-            if (sharedText == null) return Collections.emptySet();
+            if (sharedText == null)
+                return Collections.emptySet();
             var links = AndroidUtils.getLinksFromText(sharedText);
-            if (links.isEmpty()) links.add(sharedText.toString().trim());
+            if (links.isEmpty())
+                links.add(sharedText.toString().trim());
             return links;
         } else if (Intent.ACTION_PROCESS_TEXT.equals(action)) {
             var text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT);
             return text == null ? Collections.emptySet() : Set.of(text.toString());
         } else {
             var uri = intent.getData();
-            if (uri == null) return Collections.emptySet();
+            if (uri == null)
+                return Collections.emptySet();
             return Collections.singleton(uri.toString());
         }
     }

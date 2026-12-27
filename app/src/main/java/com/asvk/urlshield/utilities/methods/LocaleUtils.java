@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -37,19 +37,25 @@ public interface LocaleUtils {
 
     /** Returns a locale for the given tag (language[-country[-variant]]) */
     static Locale parseLocale(String locale) {
-        if (locale == null || locale.isEmpty()) return null;
+        if (locale == null || locale.isEmpty())
+            return null;
         try {
             var parts = locale.split("-");
             var builder = new Locale.Builder().setLanguage(parts[0]);
-            if (parts.length > 1 && !parts[1].isEmpty()) builder.setRegion(parts[1]);
-            if (parts.length > 2 && !parts[2].isEmpty()) builder.setVariant(parts[2]);
+            if (parts.length > 1 && !parts[1].isEmpty())
+                builder.setRegion(parts[1]);
+            if (parts.length > 2 && !parts[2].isEmpty())
+                builder.setVariant(parts[2]);
             return builder.build();
         } catch (Exception e) {
             return null;
         }
     }
 
-    /** Returns a configuration object for the given locale (splitting disabled in app/build.gradle) */
+    /**
+     * Returns a configuration object for the given locale (splitting disabled in
+     * app/build.gradle)
+     */
     @SuppressLint("AppBundleLocaleChanges")
     static Configuration getConfig(Locale locale) {
         var config = new Configuration();
@@ -62,11 +68,14 @@ public interface LocaleUtils {
         return new StringPref("locale", "", cntx);
     }
 
-    /** Applies the configured locale to a base context (use from attachBaseContext). */
+    /**
+     * Applies the configured locale to a base context (use from attachBaseContext).
+     */
     @SuppressLint("AppBundleLocaleChanges")
     static Context applyLocale(Context base) {
         var locale = parseLocale(LOCALE_PREF(base).get());
-        if (locale == null) return base;
+        if (locale == null)
+            return base;
         var config = new Configuration(base.getResources().getConfiguration());
         config.setLocale(locale);
         return base.createConfigurationContext(config);
@@ -93,7 +102,9 @@ public interface LocaleUtils {
         }
     }
 
-    /** Returns the list of available/installed locales (plus a 'default' at the top) */
+    /**
+     * Returns the list of available/installed locales (plus a 'default' at the top)
+     */
     static List<AvailableLocale> getLocales(Context cntx) {
         var available = new ArrayList<AvailableLocale>();
 
@@ -101,14 +112,16 @@ public interface LocaleUtils {
         available.add(new AvailableLocale(DEFAULT_LOCALE_TAG, defaultLocaleName));
 
         for (var tag : BuildConfig.LOCALES) {
-            if (Objects.equals(tag, DEFAULT_LOCALE_TAG)) continue;
+            if (Objects.equals(tag, DEFAULT_LOCALE_TAG))
+                continue;
 
             var locale = parseLocale(tag);
             var localeName = getStringForLocale(R.string.locale, locale, cntx);
             if (!Objects.equals(defaultLocaleName, localeName)) {
                 available.add(new AvailableLocale(tag, localeName));
             } else {
-                if (BuildConfig.DEBUG) Log.d("LOCALE", "Locale " + tag + " is not present");
+                if (BuildConfig.DEBUG)
+                    Log.d("LOCALE", "Locale " + tag + " is not present");
             }
         }
         Collections.sort(available, (a, b) -> a.toString().compareTo(b.toString()));

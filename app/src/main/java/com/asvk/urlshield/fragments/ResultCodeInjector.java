@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -24,8 +24,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * An injector to allow registering for activityResult and requestPermissionsResult.
- * Alternative to using the deprecated android fragments (and without using the huge compatibility library)
+ * An injector to allow registering for activityResult and
+ * requestPermissionsResult.
+ * Alternative to using the deprecated android fragments (and without using the
+ * huge compatibility library)
  */
 public class ResultCodeInjector {
     private static final int RESERVED = 123; // just in case, registered listeners will have requestCode >= this
@@ -38,7 +40,10 @@ public class ResultCodeInjector {
         void onActivityResult(int resultCode, Intent data);
     }
 
-    /** Call this to register an onActivityResult listener. Returns the requestCode you must use in the startActivityForResult call */
+    /**
+     * Call this to register an onActivityResult listener. Returns the requestCode
+     * you must use in the startActivityForResult call
+     */
     public int registerActivityResult(ActivityResultListener activityResultListener) {
         activityResultListeners.add(activityResultListener);
         return RESERVED + activityResultListeners.size() - 1;
@@ -48,12 +53,13 @@ public class ResultCodeInjector {
 
     /**
      * An activity must use this as:
+     * 
      * <pre>
-     *     @Override
-     *     public void onActivityResult(int requestCode, int resultCode, Intent data) {
-     *         if (!resultCodeInjector.onActivityResult(requestCode, resultCode, data))
-     *             super.onActivityResult(requestCode, resultCode, data);
-     *     }
+     * @Override
+     * public void onActivityResult(int requestCode, int resultCode, Intent data) {
+     *     if (!resultCodeInjector.onActivityResult(requestCode, resultCode, data))
+     *         super.onActivityResult(requestCode, resultCode, data);
+     * }
      * </pre>
      */
     public boolean onActivityResult(int requestCode, int resultCode, Intent data) {
@@ -65,7 +71,8 @@ public class ResultCodeInjector {
         }
         if (index >= activityResultListeners.size()) {
             // external?
-            AndroidUtils.assertError("Invalid request code (" + requestCode + "), consider using ResultCodeInjector or a requestCode less than " + RESERVED);
+            AndroidUtils.assertError("Invalid request code (" + requestCode
+                    + "), consider using ResultCodeInjector or a requestCode less than " + RESERVED);
             return false;
         }
         activityResultListeners.get(index).onActivityResult(resultCode, data);

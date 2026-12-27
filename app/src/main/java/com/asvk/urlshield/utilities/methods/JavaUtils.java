@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -51,20 +51,29 @@ public interface JavaUtils {
         return result;
     }
 
-    /** Returns true iff none of the present elements fulfill the check. False if the list is empty. */
+    /**
+     * Returns true iff none of the present elements fulfill the check. False if the
+     * list is empty.
+     */
     static <T> boolean nonePresentMatch(List<T> list, Function<T, Boolean> check) {
-        if (list.isEmpty()) return false;
+        if (list.isEmpty())
+            return false;
 
         for (var element : list) {
-            if (check.apply(element)) return false;
+            if (check.apply(element))
+                return false;
         }
         return true;
     }
 
-    /** Returns true iff at least one of the elements fulfill the check (false if the list is empty). */
+    /**
+     * Returns true iff at least one of the elements fulfill the check (false if the
+     * list is empty).
+     */
     static <T> boolean anyMatch(List<T> list, Function<T, Boolean> check) {
         for (var element : list) {
-            if (check.apply(element)) return true;
+            if (check.apply(element))
+                return true;
         }
         return false;
     }
@@ -98,7 +107,8 @@ public interface JavaUtils {
     }
 
     /**
-     * Returns the value as type {@code T} if possible, if not, throws a ClassCastException
+     * Returns the value as type {@code T} if possible, if not, throws a
+     * ClassCastException
      */
     @SuppressWarnings("unchecked")
     static <T> T getAsOrCrash(Object object, Class<T> className) throws ClassCastException {
@@ -115,7 +125,8 @@ public interface JavaUtils {
     }
 
     /**
-     * Applies a filter to both strings to check if all words of keywords are in body.
+     * Applies a filter to both strings to check if all words of keywords are in
+     * body.
      * The order does not matter.
      */
     static boolean containsWords(String body, String keywords) {
@@ -134,22 +145,27 @@ public interface JavaUtils {
      * Takes the [limit] last lines of a [text], separated by [delimiter].
      */
     static String limitLines(String text, char delimiter, int limit) {
-        if (limit <= 0 || text.isEmpty()) return "";
+        if (limit <= 0 || text.isEmpty())
+            return "";
 
         var i = text.length() - 1;
         var lines = 0;
         while (i >= 0 && lines < limit) {
-            if (text.charAt(i) == delimiter) lines++;
+            if (text.charAt(i) == delimiter)
+                lines++;
             i--;
         }
-        if (lines >= limit) text = text.substring(i + 2);
+        if (lines >= limit)
+            text = text.substring(i + 2);
         return text;
     }
 
     /** Removes elements from a collection matching a predicate */
     static <E> void removeIf(Collection<E> collection, Function<E, Boolean> predicate) {
         var iterator = collection.iterator();
-        while (iterator.hasNext()) if (predicate.apply(iterator.next())) iterator.remove();
+        while (iterator.hasNext())
+            if (predicate.apply(iterator.next()))
+                iterator.remove();
     }
 
     /**
@@ -163,8 +179,10 @@ public interface JavaUtils {
      * if the element is present in the list, removes it; if not, adds it
      */
     static <E> void toggleContains(Collection<E> list, E element) {
-        if (list.contains(element)) list.remove(element);
-        else list.add(element);
+        if (list.contains(element))
+            list.remove(element);
+        else
+            list.add(element);
     }
 
     @FunctionalInterface

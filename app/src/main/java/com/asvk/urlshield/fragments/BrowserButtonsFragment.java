@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -64,7 +64,8 @@ public class BrowserButtonsFragment implements Fragment, ResultCodeInjector.Acti
             }
         }
 
-        if (hide) b1.setVisibility(View.GONE);
+        if (hide)
+            b1.setVisibility(View.GONE);
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S)
             b3.setVisibility(View.GONE);
@@ -107,8 +108,7 @@ public class BrowserButtonsFragment implements Fragment, ResultCodeInjector.Acti
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             PackageUtils.startActivity(new Intent(
                     Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS,
-                    Uri.parse("package:" + cntx.getPackageName())
-            ), R.string.toast_noApp, cntx);
+                    Uri.parse("package:" + cntx.getPackageName())), R.string.toast_noApp, cntx);
         }
     }
 
@@ -116,7 +116,6 @@ public class BrowserButtonsFragment implements Fragment, ResultCodeInjector.Acti
     public void openAppDetails() {
         PackageUtils.startActivity(new Intent(
                 Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                Uri.parse("package:" + cntx.getPackageName())
-        ), R.string.toast_noApp, cntx);
+                Uri.parse("package:" + cntx.getPackageName())), R.string.toast_noApp, cntx);
     }
 }

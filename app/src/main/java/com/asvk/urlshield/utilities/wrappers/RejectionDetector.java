@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -27,7 +27,8 @@ import java.util.Objects;
 
 /**
  * Saves the component and time of the last opened url.
- * If it is requested again in a short amount of time, that component is considered to 'reject' the url and is hidden.
+ * If it is requested again in a short amount of time, that component is
+ * considered to 'reject' the url and is hidden.
  */
 public class RejectionDetector {
 
@@ -46,22 +47,25 @@ public class RejectionDetector {
     }
 
     /**
-     * Returns the last component that opened the url if it happened within TIMEFRAME
+     * Returns the last component that opened the url if it happened within
+     * TIMEFRAME
      * with the same url and referrer app; null otherwise.
      */
     public ComponentName getPrevious(String url) {
         try {
             var data = rejectLast.get();
-            if (data.size() < 3) return null;
+            if (data.size() < 3)
+                return null;
 
             var componentName = ComponentName.unflattenFromString(data.get(1));
-            if (componentName == null) return null;
+            if (componentName == null)
+                return null;
 
             return System.currentTimeMillis() - Long.parseLong(data.get(0)) < TIMEFRAME
                     && Objects.equals(data.get(2), url)
                     && Objects.equals(AndroidUtils.getReferrer(cntx), componentName.getPackageName())
-                    ? componentName
-                    : null;
+                            ? componentName
+                            : null;
         } catch (Exception ignore) {
             return null;
         }

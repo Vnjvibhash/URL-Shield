@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -69,7 +69,10 @@ public class ClearUrlCatalog implements JsonEditorInterface {
         catalogURL = new StringPref("clearurl_catalogURL", "https://rules2.clearurls.xyz/data.minify.json", cntx);
         hashURL = new StringPref("clearurl_hashURL", "https://rules2.clearurls.xyz/rules.minify.hash", cntx);
         autoUpdate = new BoolPref("clearurl_autoUpdate", false, cntx);
-        lastUpdate = new LongPref("clearurl_lastUpdate", /*data.minify.json-timestamp*/1798344536000L/*data.minify.json-timestamp*/, cntx);
+        lastUpdate = new LongPref("clearurl_lastUpdate", /* data.minify.json-timestamp */1798344536000L/*
+                                                                                                        * data.minify.
+                                                                                                        * json-timestamp
+                                                                                                        */, cntx);
         lastCheck = new LongPref("clearurl_lastCheck", -1L, cntx);
         lastAuto = new BoolPref("clearurl_lastAuto", false, cntx);
 
@@ -79,14 +82,16 @@ public class ClearUrlCatalog implements JsonEditorInterface {
     /** Returns the catalog content */
     public JSONObject getCatalog() {
         String internal = custom.get();
-        if (internal != null) return JavaUtils.toJson(internal);
+        if (internal != null)
+            return JavaUtils.toJson(internal);
         return getBuiltIn();
     }
 
     /** Returns the built-in catalog */
     public JSONObject getBuiltIn() {
         String builtInContent = this.builtIn.get();
-        if (builtInContent != null) return JavaUtils.toJson(builtInContent);
+        if (builtInContent != null)
+            return JavaUtils.toJson(builtInContent);
         return JavaUtils.toJson("{\"providers\":{}}");
     }
 

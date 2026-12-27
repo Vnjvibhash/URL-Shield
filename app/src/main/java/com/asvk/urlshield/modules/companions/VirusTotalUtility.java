@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -48,7 +48,8 @@ public class VirusTotalUtility {
                 .acceptJson()
                 .connect()
                 .getResultAsJson();
-        if (result == null) return null;
+        if (result == null)
+            return null;
         try {
             return result.getJSONObject("data").getString("id");
         } catch (JSONException e) {
@@ -104,13 +105,17 @@ public class VirusTotalUtility {
             result.date = DateFormat.getInstance().format(new Date(attributes.getLong("last_analysis_date") * 1000));
 
             var info = new StringBuilder();
-            info.append(cntx.getString(R.string.mVt_title)).append(" ").append(attributes.optString("title")).append("\n");
-            info.append(cntx.getString(R.string.mVt_finalUrl)).append(" ").append(attributes.optString("last_final_url")).append("\n");
-            info.append(cntx.getString(R.string.mVt_reputation)).append(" ").append(attributes.optString("reputation")).append("\n");
+            info.append(cntx.getString(R.string.mVt_title)).append(" ").append(attributes.optString("title"))
+                    .append("\n");
+            info.append(cntx.getString(R.string.mVt_finalUrl)).append(" ")
+                    .append(attributes.optString("last_final_url")).append("\n");
+            info.append(cntx.getString(R.string.mVt_reputation)).append(" ").append(attributes.optString("reputation"))
+                    .append("\n");
 
             var votes = attributes.optJSONObject("total_votes");
             if (votes != null) {
-                info.append(cntx.getString(R.string.mVt_votes)).append(" +").append(votes.optInt("harmless")).append(" / -").append(votes.optInt("malicious")).append("\n");
+                info.append(cntx.getString(R.string.mVt_votes)).append(" +").append(votes.optInt("harmless"))
+                        .append(" / -").append(votes.optInt("malicious")).append("\n");
             }
 
             var categories = attributes.optJSONObject("categories");
@@ -129,12 +134,14 @@ public class VirusTotalUtility {
                 for (var k : JavaUtils.toList(results.keys())) {
                     var engine = results.getJSONObject(k);
                     if (List.of("malicious", "suspicious").contains(engine.getString("category"))) {
-                        info.append("\n - ").append(engine.getString("result")).append(" (").append(engine.getString("engine_name")).append(")");
+                        info.append("\n - ").append(engine.getString("result")).append(" (")
+                                .append(engine.getString("engine_name")).append(")");
                         none = false;
                     }
                 }
             }
-            if (none) info.append(" ").append(cntx.getString(R.string.none));
+            if (none)
+                info.append(" ").append(cntx.getString(R.string.none));
 
             result.info = info.toString();
             result.error = null;

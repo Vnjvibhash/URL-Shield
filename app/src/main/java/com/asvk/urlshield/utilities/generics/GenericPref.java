@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -104,9 +104,11 @@ public abstract class GenericPref<T> {
 
     /**
      * Attaches this value to a seekBar+label.
-     * pref2seekBar must map a pref->(seekBar,label) and seekBar2pref from seekBar->pref.
+     * pref2seekBar must map a pref->(seekBar,label) and seekBar2pref from
+     * seekBar->pref.
      */
-    public void attachToSeekBar(SeekBar seekBar, TextView label, Function<T, Pair<Integer, String>> pref2seekBar, Function<Integer, T> seekBar2pref) {
+    public void attachToSeekBar(SeekBar seekBar, TextView label, Function<T, Pair<Integer, String>> pref2seekBar,
+            Function<Integer, T> seekBar2pref) {
         var valueLabel = pref2seekBar.apply(get());
         seekBar.setProgress(valueLabel.first);
         label.setText(valueLabel.second);
@@ -150,7 +152,8 @@ public abstract class GenericPref<T> {
         }
 
         /**
-         * This editText will be set to the pref value, and when the editText changes the value will too.
+         * This editText will be set to the pref value, and when the editText changes
+         * the value will too.
          * The special empty value will be set when the input is empty.
          */
         public void attachToEditText(EditText editText, int empty) {
@@ -159,10 +162,12 @@ public abstract class GenericPref<T> {
                 @Override
                 public void afterTextChanged(Editable s) {
                     try {
-                        if (s.length() == 0) set(empty);
+                        if (s.length() == 0)
+                            set(empty);
                         else {
                             var value = Integer.parseInt(s.toString());
-                            if (value == empty) s.clear();
+                            if (value == empty)
+                                s.clear();
                             set(value);
                         }
                     } catch (NumberFormatException e) {
@@ -224,7 +229,10 @@ public abstract class GenericPref<T> {
             prefs.edit().putBoolean(prefName, value).apply();
         }
 
-        /** This switch will be set to the pref value, and when the switch changes the value will too */
+        /**
+         * This switch will be set to the pref value, and when the switch changes the
+         * value will too
+         */
         public void attachToSwitch(Switch vSwitch) {
             vSwitch.setChecked(get());
             vSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> set(isChecked));
@@ -252,12 +260,18 @@ public abstract class GenericPref<T> {
             prefs.edit().putString(prefName, value).apply();
         }
 
-        /** This editText will be set to the pref value, and when the editText changes the value will too */
+        /**
+         * This editText will be set to the pref value, and when the editText changes
+         * the value will too
+         */
         public void attachToEditText(EditText editText) {
             this.attachToEditText(editText, str -> str, str -> str);
         }
 
-        /** This editText will be set to the pref value modified by loadMod, and when the editText changes the value will be modified by storeMod and saved */
+        /**
+         * This editText will be set to the pref value modified by loadMod, and when the
+         * editText changes the value will be modified by storeMod and saved
+         */
         public void attachToEditText(EditText editText, UnaryOperator<String> loadMod, UnaryOperator<String> storeMod) {
             editText.setText(loadMod.apply(get()));
             editText.addTextChangedListener(new DefaultTextWatcher() {
@@ -302,7 +316,8 @@ public abstract class GenericPref<T> {
         private String join(List<String> value) {
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < value.size(); i++) {
-                if (i != 0) sb.append(separator);
+                if (i != 0)
+                    sb.append(separator);
                 sb.append(value.get(i));
             }
             return sb.toString();
@@ -310,7 +325,8 @@ public abstract class GenericPref<T> {
 
         private List<String> split(String value) {
             ArrayList<String> list = new ArrayList<>();
-            if (value != null) list.addAll(Arrays.asList(value.split(separator, limit)));
+            if (value != null)
+                list.addAll(Arrays.asList(value.split(separator, limit)));
             return list;
         }
     }
@@ -328,7 +344,8 @@ public abstract class GenericPref<T> {
         public T get() {
             int value = prefs.getInt(prefName, defaultValue.getId());
             for (T entry : type.getEnumConstants()) {
-                if (entry.getId() == value) return entry;
+                if (entry.getId() == value)
+                    return entry;
             }
             return defaultValue;
         }
@@ -340,7 +357,8 @@ public abstract class GenericPref<T> {
 
         /**
          * Populate a spinner with this preference
-         * if listener is not null, it will be called each time the spinner changes value
+         * if listener is not null, it will be called each time the spinner changes
+         * value
          */
         public void attachToSpinner(Spinner spinner, Consumer<T> listener) {
             T[] values = type.getEnumConstants();
@@ -351,14 +369,14 @@ public abstract class GenericPref<T> {
             ArrayAdapter<String> adapter = new ArrayAdapter<>(
                     spinner.getContext(),
                     android.R.layout.simple_spinner_item,
-                    names
-            );
+                    names);
             adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
             spinner.setAdapter(adapter);
 
             T selection = get();
             for (int i = 0; i < values.length; i++) {
-                if (values[i] == selection) spinner.setSelection(i);
+                if (values[i] == selection)
+                    spinner.setSelection(i);
             }
 
             spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
@@ -366,7 +384,8 @@ public abstract class GenericPref<T> {
                 public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
                     if (get() != values[i]) {
                         set(values[i]);
-                        if (listener != null) listener.accept(values[i]);
+                        if (listener != null)
+                            listener.accept(values[i]);
                     }
                 }
 

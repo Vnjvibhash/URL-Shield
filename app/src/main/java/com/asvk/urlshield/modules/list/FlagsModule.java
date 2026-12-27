@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -165,7 +165,7 @@ class FlagsDialog extends AModuleDialog {
         Set<String> shownFlagsSet = new TreeSet<>();
         flagsStatePref = new HashMap<>();
         if (groupPref != null) {
-            for (Iterator<String> it = groupPref.keys(); it.hasNext(); ) {
+            for (Iterator<String> it = groupPref.keys(); it.hasNext();) {
                 String flag = it.next();
                 try {
                     flagsStatePref.put(flag, Enums.toEnum(FlagsConfig.FlagState.class,
@@ -178,7 +178,8 @@ class FlagsDialog extends AModuleDialog {
             }
         } else {
             for (var flag_state : Flags.DEFAULT_STATE.entrySet()) {
-                flagsStatePref.put(flag_state.getKey(), flag_state.getValue() ? FlagsConfig.FlagState.ON : FlagsConfig.FlagState.OFF);
+                flagsStatePref.put(flag_state.getKey(),
+                        flag_state.getValue() ? FlagsConfig.FlagState.ON : FlagsConfig.FlagState.OFF);
             }
         }
 
@@ -195,7 +196,9 @@ class FlagsDialog extends AModuleDialog {
 
     void updateMoreIndicator() {
         overflowButton.setVisibility(hiddenFlagsVG.getChildCount() == 0 ? View.GONE : View.VISIBLE);
-        overflowButton.setCompoundDrawablesRelativeWithIntrinsicBounds(hiddenFlagsVG.getVisibility() == View.VISIBLE ? R.drawable.arrow_down : R.drawable.arrow_right, 0, 0, 0);
+        overflowButton.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                hiddenFlagsVG.getVisibility() == View.VISIBLE ? R.drawable.arrow_down : R.drawable.arrow_right, 0, 0,
+                0);
     }
 
     private void fillWithFlags(Set<String> flags, ViewGroup vg) {
@@ -218,8 +221,8 @@ class FlagsDialog extends AModuleDialog {
                         currentFlags.setFlag(flag, !currentFlags.isSet(flag));
                         Flags.setGlobalFlags(currentFlags, this);
                     },
-                    v -> checkBox.setImageResource(currentFlags.isSet(flag) ? R.drawable.flag_on : R.drawable.flag_off)
-            );
+                    v -> checkBox
+                            .setImageResource(currentFlags.isSet(flag) ? R.drawable.flag_on : R.drawable.flag_off));
 
             ((TextView) checkbox_text.findViewById(R.id.text)).setText(flag);
 
@@ -270,8 +273,8 @@ class FlagsConfig extends AModuleConfig {
 
             AlertDialog alertDialog = new AlertDialog.Builder(getActivity())
                     .setView(flagsDialogLayout)
-                    .setPositiveButton(views.getContext().getText(R.string.save), (dialog, which) ->
-                            storePreferences(box, file, FlagsModule.DEFAULT_GROUP))
+                    .setPositiveButton(views.getContext().getText(R.string.save),
+                            (dialog, which) -> storePreferences(box, file, FlagsModule.DEFAULT_GROUP))
                     .setNegativeButton(views.getContext().getText(android.R.string.cancel), null)
                     .setNeutralButton(views.getContext().getText(R.string.reset), null)
                     .show();
@@ -298,7 +301,8 @@ class FlagsConfig extends AModuleConfig {
         String prefString = file.get();
         JSONObject oldPref = null;
         try {
-            oldPref = prefString == null ? null : new JSONObject(prefString).getJSONObject("groups").getJSONObject(group);
+            oldPref = prefString == null ? null
+                    : new JSONObject(prefString).getJSONObject("groups").getJSONObject(group);
         } catch (JSONException ignored) {
         }
 
@@ -332,8 +336,7 @@ class FlagsConfig extends AModuleConfig {
             show.setTag(valueOrDefault(showValue, false));
             AndroidUtils.toggleableListener(show,
                     v -> v.setTag(v.getTag() == Boolean.FALSE),
-                    v -> v.setImageResource(v.getTag() == Boolean.TRUE ? R.drawable.show : R.drawable.hide)
-            );
+                    v -> v.setImageResource(v.getTag() == Boolean.TRUE ? R.drawable.show : R.drawable.hide));
         }
     }
 
@@ -372,7 +375,8 @@ class FlagsConfig extends AModuleConfig {
         for (int i = 0; i < vg.getChildCount(); i++) {
             var v = vg.getChildAt(i);
             var defaultState = Flags.DEFAULT_STATE.get(v.<TextView>findViewById(R.id.text).getText().toString());
-            v.<CycleImageButton<FlagState>>findViewById(R.id.state).setCurrentState(defaultState == null ? FlagState.AUTO : defaultState ? FlagState.ON : FlagState.OFF);
+            v.<CycleImageButton<FlagState>>findViewById(R.id.state).setCurrentState(
+                    defaultState == null ? FlagState.AUTO : defaultState ? FlagState.ON : FlagState.OFF);
             var visible = v.<ImageButton>findViewById(R.id.show);
             visible.setImageResource(R.drawable.hide);
             visible.setTag(Boolean.FALSE);

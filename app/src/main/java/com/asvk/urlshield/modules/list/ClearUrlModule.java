@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -118,7 +118,8 @@ class ClearUrlConfig extends AModuleConfig {
         views.findViewById(R.id.update).setOnClickListener(v -> catalog.showUpdater());
         views.findViewById(R.id.edit).setOnClickListener(v -> catalog.showEditor());
 
-        views.<TextView>findViewById(R.id.tm).setText(getStringWithPlaceholder(getActivity(), R.string.mClear_tm, R.string.clearRules_url));
+        views.<TextView>findViewById(R.id.tm)
+                .setText(getStringWithPlaceholder(getActivity(), R.string.mClear_tm, R.string.clearRules_url));
     }
 }
 
@@ -171,8 +172,7 @@ class ClearUrlDialog extends AModuleDialog {
             data.setColor(R.color.good);
         }
 
-        whileProvider:
-        for (Pair<String, JSONObject> rule : rules) {
+        whileProvider: for (Pair<String, JSONObject> rule : rules) {
             String provider = rule.first;
             JSONObject providerData = rule.second;
             try {
@@ -180,7 +180,8 @@ class ClearUrlDialog extends AModuleDialog {
                     continue;
                 }
 
-                if (verbose.get()) data.addInfo(R.string.mClear_matches, provider);
+                if (verbose.get())
+                    data.addInfo(R.string.mClear_matches, provider);
 
                 if (providerData.optBoolean("completeProvider", false)) {
                     data.addInfo(R.string.mClear_blocked);
@@ -193,7 +194,8 @@ class ClearUrlDialog extends AModuleDialog {
                     for (int i = 0; i < exceptions.length(); i++) {
                         String exception = exceptions.getString(i);
                         if (matcher(exception, cleared).find()) {
-                            if (verbose.get()) data.addInfo(R.string.mClear_exception, exception);
+                            if (verbose.get())
+                                data.addInfo(R.string.mClear_exception, exception);
                             continue whileProvider;
                         }
                     }
@@ -210,7 +212,8 @@ class ClearUrlDialog extends AModuleDialog {
                             } else {
                                 data.addInfo(R.string.mClear_redirection);
                             }
-                            if (verbose.get()) data.addDetails(redirection);
+                            if (verbose.get())
+                                data.addDetails(redirection);
                             cleared = decodeURIComponent(matcher.group(1));
                             data.setColor(R.color.warning);
                             continue whileProvider;
@@ -226,7 +229,8 @@ class ClearUrlDialog extends AModuleDialog {
                         if (matcher.find()) {
                             cleared = matcher.replaceAll("");
                             data.addInfo(R.string.mClear_rawRule);
-                            if (verbose.get()) data.addDetails(rawRule);
+                            if (verbose.get())
+                                data.addDetails(rawRule);
                             data.setColor(R.color.warning);
                         }
                     }
@@ -241,7 +245,8 @@ class ClearUrlDialog extends AModuleDialog {
                             cleared = matcher.replaceFirst("$1");
                             matcher.reset(cleared);
                             data.addInfo(R.string.mClear_rule);
-                            if (verbose.get()) data.addDetails(paths.getString(i));
+                            if (verbose.get())
+                                data.addDetails(paths.getString(i));
                             data.setColor(R.color.warning);
                         }
                     }
@@ -256,7 +261,8 @@ class ClearUrlDialog extends AModuleDialog {
                             cleared = matcher.replaceFirst("$1");
                             matcher.reset(cleared);
                             data.addInfo(R.string.mClear_referral);
-                            if (verbose.get()) data.addDetails(referrals.getString(i));
+                            if (verbose.get())
+                                data.addDetails(referrals.getString(i));
                             data.setColor(R.color.warning);
                         }
                     }
@@ -288,7 +294,8 @@ class ClearUrlDialog extends AModuleDialog {
 
         if (!cleared.equals(urlData.url)) {
             if (auto.get())
-                if (setNewUrl.apply(new UrlData(cleared).putData(CLEARED, CLEARED))) return;
+                if (setNewUrl.apply(new UrlData(cleared).putData(CLEARED, CLEARED)))
+                    return;
 
             data.enabled = true;
             if (verbose.get()) {
@@ -308,8 +315,10 @@ class ClearUrlDialog extends AModuleDialog {
             info.setText(data.info);
             setVisibility(true);
         }
-        if (data.color != 0) AndroidUtils.setRoundedColor(data.color, info);
-        else AndroidUtils.clearRoundedColor(info);
+        if (data.color != 0)
+            AndroidUtils.setRoundedColor(data.color, info);
+        else
+            AndroidUtils.clearRoundedColor(info);
     }
 
     private class Data {
@@ -318,12 +327,14 @@ class ClearUrlDialog extends AModuleDialog {
         int color = 0;
 
         void setColor(int newColor) {
-            if (color == R.color.bad && newColor == R.color.warning) return;
+            if (color == R.color.bad && newColor == R.color.warning)
+                return;
             color = newColor;
         }
 
         void addInfo(int line, Object... formatArgs) {
-            if (!info.isEmpty()) info += "\n";
+            if (!info.isEmpty())
+                info += "\n";
             info += getActivity().getString(line, formatArgs);
         }
 
@@ -333,14 +344,16 @@ class ClearUrlDialog extends AModuleDialog {
     }
 
     private void clear() {
-        if (cleared != null) setUrl(new UrlData(cleared).putData(CLEARED, CLEARED));
+        if (cleared != null)
+            setUrl(new UrlData(cleared).putData(CLEARED, CLEARED));
     }
 
     private static String decodeURIComponent(String text) throws UnsupportedEncodingException {
         var result = new StringBuilder();
         var parts = text.split("\\+");
         for (var part : parts) {
-            if (result.length() != 0) result.append('+');
+            if (result.length() != 0)
+                result.append('+');
             result.append(decode(part));
         }
         return result.toString();

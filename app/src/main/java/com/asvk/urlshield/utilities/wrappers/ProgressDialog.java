@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -24,16 +24,18 @@ import android.widget.TextView;
 import com.asvk.urlshield.utilities.methods.JavaUtils.Consumer;
 
 /**
- * A wrapper around a horizontal progress {@link AlertDialog} with background-thread helpers.
+ * A wrapper around a horizontal progress {@link AlertDialog} with
+ * background-thread helpers.
  */
 public class ProgressDialog {
 
     /**
      * Usage:
+     * 
      * <pre>
-     *     ProgressDialog.run(cntx, R.string.text, progress -> {
-     *         // do things
-     *     });
+     * ProgressDialog.run(cntx, R.string.text, progress -> {
+     *     // do things
+     * });
      * </pre>
      */
     public static void run(Activity context, int title, Consumer<ProgressDialog> consumer) {
@@ -63,8 +65,7 @@ public class ProgressDialog {
         progressBar.setIndeterminate(false);
         progressBar.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-        ));
+                ViewGroup.LayoutParams.WRAP_CONTENT));
         container.addView(progressBar);
 
         dialog = new AlertDialog.Builder(context)

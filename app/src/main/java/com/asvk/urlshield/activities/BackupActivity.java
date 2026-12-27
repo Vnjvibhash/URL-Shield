@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -110,7 +110,8 @@ public class BackupActivity extends Activity {
         btn_restore = findViewById(R.id.btn_restore);
         btn_delete = findViewById(R.id.btn_delete);
 
-        if (AndroidSettings.wasReloaded(this)) AndroidSettings.markForReloading(this);
+        if (AndroidSettings.wasReloaded(this))
+            AndroidSettings.markForReloading(this);
 
         chk_data.setOnCheckedChangeListener((v, checked) -> {
             chk_data_prefs.setChecked(checked);
@@ -121,7 +122,9 @@ public class BackupActivity extends Activity {
         for (var chk : chks) {
             chk.setOnCheckedChangeListener((b, c) -> {
                 var enabled = false;
-                for (var chkk : chks) if (chkk.isChecked()) enabled = true;
+                for (var chkk : chks)
+                    if (chkk.isChecked())
+                        enabled = true;
                 btn_backup.setEnabled(enabled);
                 btn_restore.setEnabled(enabled);
                 btn_delete.setEnabled(enabled);
@@ -177,7 +180,8 @@ public class BackupActivity extends Activity {
             progress.setMax(7);
             progress.setMessage("Initializing backup");
             try (var zip = new ZipWriter(uri, this)) {
-                zip.setComment(getString(R.string.app_name) + " (" + getPackageName() + ") " + getString(R.string.bck_backup));
+                zip.setComment(
+                        getString(R.string.app_name) + " (" + getPackageName() + ") " + getString(R.string.bck_backup));
 
                 progress.setMessage("Adding version");
                 progress.increaseProgress();
@@ -191,19 +195,23 @@ public class BackupActivity extends Activity {
 
                 progress.setMessage("Adding preferences");
                 progress.increaseProgress();
-                if (chk_data_prefs.isChecked()) backupPreferencesMatching(FILE_PREFERENCES, negate(IS_PREF_SECRET), zip);
+                if (chk_data_prefs.isChecked())
+                    backupPreferencesMatching(FILE_PREFERENCES, negate(IS_PREF_SECRET), zip);
 
                 progress.setMessage("Adding secrets");
                 progress.increaseProgress();
-                if (chk_secrets.isChecked()) backupPreferencesMatching(FILE_SECRETS, IS_PREF_SECRET, zip);
+                if (chk_secrets.isChecked())
+                    backupPreferencesMatching(FILE_SECRETS, IS_PREF_SECRET, zip);
 
                 progress.setMessage("Adding files");
                 progress.increaseProgress();
-                if (chk_data_files.isChecked()) backupFilesMatching(FILES_FOLDER, negate(IS_FILE_CACHE), zip);
+                if (chk_data_files.isChecked())
+                    backupFilesMatching(FILES_FOLDER, negate(IS_FILE_CACHE), zip);
 
                 progress.setMessage("Adding cache");
                 progress.increaseProgress();
-                if (chk_cache.isChecked()) backupFilesMatching(CACHE_FOLDER, IS_FILE_CACHE, zip);
+                if (chk_cache.isChecked())
+                    backupFilesMatching(CACHE_FOLDER, IS_FILE_CACHE, zip);
 
                 runOnUiThread(() -> Toast.makeText(this, R.string.bck_backupOk, Toast.LENGTH_SHORT).show());
             } catch (Exception e) {
@@ -213,10 +221,12 @@ public class BackupActivity extends Activity {
         });
     }
 
-    private void backupPreferencesMatching(String fileName, Function<String, Boolean> predicate, ZipWriter zip) throws IOException, JSONException {
+    private void backupPreferencesMatching(String fileName, Function<String, Boolean> predicate, ZipWriter zip)
+            throws IOException, JSONException {
         var jsonPrefs = new JSONObject();
         for (var entry : prefs.getAll().entrySet()) {
-            if (!predicate.apply(entry.getKey())) continue;
+            if (!predicate.apply(entry.getKey()))
+                continue;
             jsonPrefs.put(entry.getKey(), new JSONObject()
                     .put(PREF_VALUE, entry.getValue())
                     .put(PREF_TYPE, entry.getValue().getClass().getSimpleName()));
@@ -224,16 +234,19 @@ public class BackupActivity extends Activity {
         zip.addStringFile(fileName, jsonPrefs.toString());
     }
 
-    private void backupFilesMatching(String folder, Function<String, Boolean> predicate, ZipWriter zip) throws IOException {
+    private void backupFilesMatching(String folder, Function<String, Boolean> predicate, ZipWriter zip)
+            throws IOException {
         var empty = true;
         for (var file : fileList()) {
-            if (!predicate.apply(file)) continue;
+            if (!predicate.apply(file))
+                continue;
             try (var in = openFileInput(file)) {
                 zip.addStreamFile(folder + file, in);
                 empty = false;
             }
         }
-        if (empty) zip.addStringFile(folder + EMPTY, "");
+        if (empty)
+            zip.addStringFile(folder + EMPTY, "");
     }
 
     public void restore(View ignored) {
@@ -261,19 +274,23 @@ public class BackupActivity extends Activity {
 
                 progress.setMessage("Restoring preferences");
                 progress.increaseProgress();
-                if (chk_data_prefs.isChecked()) restorePreferencesMatching(FILE_PREFERENCES, negate(IS_PREF_SECRET), zip);
+                if (chk_data_prefs.isChecked())
+                    restorePreferencesMatching(FILE_PREFERENCES, negate(IS_PREF_SECRET), zip);
 
                 progress.setMessage("Restoring secrets");
                 progress.increaseProgress();
-                if (chk_secrets.isChecked()) restorePreferencesMatching(FILE_SECRETS, IS_PREF_SECRET, zip);
+                if (chk_secrets.isChecked())
+                    restorePreferencesMatching(FILE_SECRETS, IS_PREF_SECRET, zip);
 
                 progress.setMessage("Restoring files");
                 progress.increaseProgress();
-                if (chk_data_files.isChecked()) restoreFilesMatching(FILES_FOLDER, negate(IS_FILE_CACHE), zip);
+                if (chk_data_files.isChecked())
+                    restoreFilesMatching(FILES_FOLDER, negate(IS_FILE_CACHE), zip);
 
                 progress.setMessage("Restoring cache");
                 progress.increaseProgress();
-                if (chk_cache.isChecked()) restoreFilesMatching(CACHE_FOLDER, IS_FILE_CACHE, zip);
+                if (chk_cache.isChecked())
+                    restoreFilesMatching(CACHE_FOLDER, IS_FILE_CACHE, zip);
 
                 runOnUiThread(() -> Toast.makeText(this, R.string.bck_restoreOk, Toast.LENGTH_LONG).show());
             } catch (Exception e) {
@@ -285,16 +302,19 @@ public class BackupActivity extends Activity {
         });
     }
 
-    private void restorePreferencesMatching(String fileName, Function<String, Boolean> predicate, ZipReader zip) throws IOException, JSONException {
+    private void restorePreferencesMatching(String fileName, Function<String, Boolean> predicate, ZipReader zip)
+            throws IOException, JSONException {
         var preferences = zip.getFileString(fileName);
-        if (preferences == null) return;
+        if (preferences == null)
+            return;
 
         var jsonPrefs = new JSONObject(preferences);
         var editor = prefs.edit();
 
         if (chk_delete.isChecked()) {
             for (var key : prefs.getAll().keySet()) {
-                if (predicate.apply(key)) editor.remove(key);
+                if (predicate.apply(key))
+                    editor.remove(key);
             }
         }
 
@@ -317,18 +337,22 @@ public class BackupActivity extends Activity {
         editor.apply();
     }
 
-    private void restoreFilesMatching(String folder, Function<String, Boolean> predicate, ZipReader zip) throws IOException {
+    private void restoreFilesMatching(String folder, Function<String, Boolean> predicate, ZipReader zip)
+            throws IOException {
         var fileNames = zip.fileNames(folder);
-        if (fileNames.isEmpty()) return;
+        if (fileNames.isEmpty())
+            return;
 
         if (chk_delete.isChecked()) {
             for (var file : fileList()) {
-                if (predicate.apply(file)) deleteFile(file);
+                if (predicate.apply(file))
+                    deleteFile(file);
             }
         }
 
         for (var fileName : fileNames) {
-            if ((folder + EMPTY).equals(fileName)) continue;
+            if ((folder + EMPTY).equals(fileName))
+                continue;
             try (var out = openFileOutput(fileName.substring(folder.length()), MODE_PRIVATE)) {
                 zip.getFileStream(fileName, out);
             }
@@ -349,19 +373,23 @@ public class BackupActivity extends Activity {
             progress.setMax(4);
             try {
                 progress.setMessage("Deleting preferences");
-                if (chk_data_prefs.isChecked()) deletePreferencesMatching(negate(IS_PREF_SECRET));
+                if (chk_data_prefs.isChecked())
+                    deletePreferencesMatching(negate(IS_PREF_SECRET));
 
                 progress.setMessage("Deleting secrets");
                 progress.increaseProgress();
-                if (chk_secrets.isChecked()) deletePreferencesMatching(IS_PREF_SECRET);
+                if (chk_secrets.isChecked())
+                    deletePreferencesMatching(IS_PREF_SECRET);
 
                 progress.setMessage("Deleting files");
                 progress.increaseProgress();
-                if (chk_data_files.isChecked()) deleteFilesMatching(negate(IS_FILE_CACHE));
+                if (chk_data_files.isChecked())
+                    deleteFilesMatching(negate(IS_FILE_CACHE));
 
                 progress.setMessage("Deleting cache");
                 progress.increaseProgress();
-                if (chk_cache.isChecked()) deleteFilesMatching(IS_FILE_CACHE);
+                if (chk_cache.isChecked())
+                    deleteFilesMatching(IS_FILE_CACHE);
 
                 runOnUiThread(() -> Toast.makeText(this, R.string.bck_deleteOk, Toast.LENGTH_SHORT).show());
             } catch (Exception e) {
@@ -376,14 +404,16 @@ public class BackupActivity extends Activity {
     private void deletePreferencesMatching(Function<String, Boolean> predicate) {
         var editor = prefs.edit();
         for (var key : prefs.getAll().keySet()) {
-            if (predicate.apply(key)) editor.remove(key);
+            if (predicate.apply(key))
+                editor.remove(key);
         }
         editor.apply();
     }
 
     private void deleteFilesMatching(Function<String, Boolean> predicate) {
         for (var file : fileList()) {
-            if (predicate.apply(file)) deleteFile(file);
+            if (predicate.apply(file))
+                deleteFile(file);
         }
     }
 
@@ -401,8 +431,7 @@ public class BackupActivity extends Activity {
             VirusTotalModule.PREF,
             LogModule.PREF,
             WebhookModule.URL_PREF,
-            UnshortenModule.PREF
-    )::contains;
+            UnshortenModule.PREF)::contains;
     private static final Function<String, Boolean> IS_FILE_CACHE = s -> s.startsWith(Hosts.PREFIX);
 
     private void chooseFile(String action, Consumer<Uri> listener) {
@@ -430,7 +459,8 @@ public class BackupActivity extends Activity {
 
     private File getInitialFolder() {
         var folder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-                ? new File(getSystemService(StorageManager.class).getPrimaryStorageVolume().getDirectory(), Environment.DIRECTORY_DOWNLOADS)
+                ? new File(getSystemService(StorageManager.class).getPrimaryStorageVolume().getDirectory(),
+                        Environment.DIRECTORY_DOWNLOADS)
                 : Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
         folder.mkdirs();
         return folder;

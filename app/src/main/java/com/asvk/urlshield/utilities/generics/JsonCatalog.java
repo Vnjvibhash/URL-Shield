@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -47,7 +47,8 @@ public abstract class JsonCatalog implements JsonEditorInterface {
     public JSONObject getCatalog() {
         try {
             String content = custom.get();
-            if (content != null) return new JSONObject(content);
+            if (content != null)
+                return new JSONObject(content);
         } catch (JSONException ignored) {
         }
 

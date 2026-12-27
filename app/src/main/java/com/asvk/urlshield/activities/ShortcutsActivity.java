@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -39,7 +39,10 @@ import com.asvk.urlshield.utilities.methods.PackageUtils;
 import java.util.Collections;
 import java.util.Set;
 
-/** This activity opens (on this app) a link detected on the clipboard text. If multiple asks. */
+/**
+ * This activity opens (on this app) a link detected on the clipboard text. If
+ * multiple asks.
+ */
 public class ShortcutsActivity extends Activity {
 
     private AlertDialog dialog;
@@ -85,14 +88,16 @@ public class ShortcutsActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
 
-        if (dialog != null) dialog.dismiss();
+        if (dialog != null)
+            dialog.dismiss();
         waitForFocus(0);
     }
 
     private void waitForFocus(int retry) {
         if (!hasWindowFocus() && retry < 50)
             getWindow().getDecorView().postDelayed(() -> waitForFocus(retry + 1), 100);
-        else run();
+        else
+            run();
     }
 
     private void run() {
@@ -123,8 +128,8 @@ public class ShortcutsActivity extends Activity {
         setResult(RESULT_OK, new Intent()
                 .putExtra(Intent.EXTRA_SHORTCUT_INTENT, new Intent(this, getClass()).setAction(Intent.ACTION_VIEW))
                 .putExtra(Intent.EXTRA_SHORTCUT_NAME, getString(R.string.shortcut_checkClipboard))
-                .putExtra(Intent.EXTRA_SHORTCUT_ICON_RESOURCE, Intent.ShortcutIconResource.fromContext(this, R.mipmap.clipboard_launcher))
-        );
+                .putExtra(Intent.EXTRA_SHORTCUT_ICON_RESOURCE,
+                        Intent.ShortcutIconResource.fromContext(this, R.mipmap.clipboard_launcher)));
     }
 
     private void open(String link) {
@@ -135,16 +140,17 @@ public class ShortcutsActivity extends Activity {
                         .setType("text/plain")
                         .setPackage(getPackageName()),
                 R.string.toast_noApp,
-                this
-        );
+                this);
     }
 
     private Set<String> getLinksFromClipboard() {
         var clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-        if (clipboard == null) return Collections.emptySet();
+        if (clipboard == null)
+            return Collections.emptySet();
 
         var primaryClip = clipboard.getPrimaryClip();
-        if (primaryClip == null || primaryClip.getItemCount() < 1) return Collections.emptySet();
+        if (primaryClip == null || primaryClip.getItemCount() < 1)
+            return Collections.emptySet();
 
         return AndroidUtils.getLinksFromText(primaryClip.getItemAt(0).coerceToText(this));
     }
@@ -162,8 +168,7 @@ public class ShortcutsActivity extends Activity {
                         this,
                         0,
                         intent,
-                        PendingIntent.FLAG_IMMUTABLE
-                ));
+                        PendingIntent.FLAG_IMMUTABLE));
             } else {
                 startLegacyActivityAndCollapse(intent);
             }

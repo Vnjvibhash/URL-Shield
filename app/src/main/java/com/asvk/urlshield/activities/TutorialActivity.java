@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -106,7 +106,8 @@ public class TutorialActivity extends Activity {
 
     public void prev(View view) {
         if (flipper.getDisplayedChild() == 0) {
-            if (view != null && doubleClick.checkAndTrigger()) return;
+            if (view != null && doubleClick.checkAndTrigger())
+                return;
             exit();
         } else {
             flipper.showPrevious();
@@ -117,7 +118,8 @@ public class TutorialActivity extends Activity {
 
     public void next(View view) {
         if (flipper.getDisplayedChild() == flipper.getChildCount() - 1) {
-            if (doubleClick.checkAndTrigger()) return;
+            if (doubleClick.checkAndTrigger())
+                return;
             exit();
         } else {
             flipper.showNext();

@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -89,8 +89,7 @@ class PatternConfig extends AModuleConfig {
         views.<TextView>findViewById(R.id.user_content)
                 .setText(getActivity().getString(
                         R.string.mPttrn_userContent,
-                        "https://github.com/TrianguloY/URLCheck/wiki/Custom-patterns"
-                ));
+                        "https://github.com/TrianguloY/URLCheck/wiki/Custom-patterns"));
         RegexFix.attachSetting(views.findViewById(R.id.regex_fix));
     }
 }
@@ -135,8 +134,10 @@ class PatternDialog extends AModuleDialog {
                 var data = patterns.optJSONObject(pattern);
                 var message = new Message(pattern);
 
-                if (data == null) continue;
-                if (!data.optBoolean("enabled", true)) continue;
+                if (data == null)
+                    continue;
+                if (!data.optBoolean("enabled", true))
+                    continue;
 
                 if (data.optBoolean("encode")) {
                     url = URLEncoder.encode(url, sUTF_8);
@@ -181,12 +182,14 @@ class PatternDialog extends AModuleDialog {
                         }
 
                         if (data.optBoolean("automatic")) {
-                            if (setNewUrl.apply(new UrlData(message.newUrl).putData(APPLIED + pattern, pattern))) return;
+                            if (setNewUrl.apply(new UrlData(message.newUrl).putData(APPLIED + pattern, pattern)))
+                                return;
                         }
                     }
                 }
 
-                if (message.matches) messages.add(message);
+                if (message.matches)
+                    messages.add(message);
             } catch (Exception e) {
                 AndroidUtils.assertError("Invalid pattern", e);
             }
@@ -219,14 +222,15 @@ class PatternDialog extends AModuleDialog {
         TextView text = row.findViewById(R.id.text);
         text.setText(applied
                 ? getActivity().getString(R.string.mPttrn_fixed, message.pattern)
-                : message.pattern
-        );
+                : message.pattern);
         AndroidUtils.setRoundedColor(message.matches ? R.color.warning : R.color.good, text);
 
         Button fix = row.findViewById(R.id.button);
         fix.setText(R.string.mPttrn_fix);
         fix.setEnabled(message.newUrl != null);
-        if (message.newUrl != null) fix.setOnClickListener(v -> setUrl(new UrlData(message.newUrl).putData(APPLIED + message.pattern, message.pattern)));
+        if (message.newUrl != null)
+            fix.setOnClickListener(
+                    v -> setUrl(new UrlData(message.newUrl).putData(APPLIED + message.pattern, message.pattern)));
     }
 
     private static class Message {

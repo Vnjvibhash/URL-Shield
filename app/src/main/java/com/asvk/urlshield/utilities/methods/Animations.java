@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -32,12 +32,14 @@ public interface Animations {
 
     /** Enables animations on all views from this activity */
     static void enableAnimationsRecursively(Activity cntx) {
-        if (ANIMATIONS(cntx).get()) enableAnimationsRecursively(cntx.findViewById(android.R.id.content));
+        if (ANIMATIONS(cntx).get())
+            enableAnimationsRecursively(cntx.findViewById(android.R.id.content));
     }
 
     /** Enables animations from all views starting from this parent */
     static void enableAnimationsRecursively(View parent) {
-        if (ANIMATIONS(parent.getContext()).get()) _enableAnimationsRecursively(parent);
+        if (ANIMATIONS(parent.getContext()).get())
+            _enableAnimationsRecursively(parent);
     }
 
     static void _enableAnimationsRecursively(View view) {
@@ -46,7 +48,8 @@ public interface Animations {
             lt.enableTransitionType(LayoutTransition.CHANGING);
             group.setLayoutTransition(lt);
 
-            for (var i = 0; i < group.getChildCount(); ++i) _enableAnimationsRecursively(group.getChildAt(i));
+            for (var i = 0; i < group.getChildCount(); ++i)
+                _enableAnimationsRecursively(group.getChildAt(i));
         }
     }
 }

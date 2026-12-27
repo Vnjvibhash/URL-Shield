@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -78,13 +78,11 @@ public class AutomationRules extends JsonCatalog {
                 .put(cntx.getString(R.string.auto_rule_bitly), new JSONObject()
                         .put("regex", "https?://bit\\.ly/.*")
                         .put("action", "unshort")
-                        .put("enabled", false)
-                )
+                        .put("enabled", false))
                 .put(cntx.getString(R.string.auto_rule_webhook), new JSONObject()
                         .put("regex", ".*")
                         .put("action", "webhook")
-                        .put("enabled", false)
-                )
+                        .put("enabled", false))
                 .put(cntx.getString(R.string.auto_rule_toast), new JSONObject()
                         .put("regex", cntx.getString(R.string.vivekajee))
                         .put("action", "toast")
@@ -100,18 +98,22 @@ public class AutomationRules extends JsonCatalog {
         for (var key : JavaUtils.toList(catalog.keys())) {
             try {
                 var automation = catalog.getJSONObject(key);
-                if (!automation.optBoolean("enabled", true)) continue;
+                if (!automation.optBoolean("enabled", true))
+                    continue;
 
                 var referrer = AndroidUtils.getReferrer(cntx);
-                if (referrer != null && JavaUtils.nonePresentMatch(JavaUtils.parseArrayOrElement(automation.opt("referrer"), String.class), referrer::equals)) {
+                if (referrer != null && JavaUtils.nonePresentMatch(
+                        JavaUtils.parseArrayOrElement(automation.opt("referrer"), String.class), referrer::equals)) {
                     continue;
                 }
 
-                if (JavaUtils.nonePresentMatch(JavaUtils.parseArrayOrElement(automation.opt("regex"), String.class), urlData.url::matches)) {
+                if (JavaUtils.nonePresentMatch(JavaUtils.parseArrayOrElement(automation.opt("regex"), String.class),
+                        urlData.url::matches)) {
                     continue;
                 }
 
-                if (JavaUtils.anyMatch(JavaUtils.parseArrayOrElement(automation.opt("excludeRegex"), String.class), urlData.url::matches)) {
+                if (JavaUtils.anyMatch(JavaUtils.parseArrayOrElement(automation.opt("excludeRegex"), String.class),
+                        urlData.url::matches)) {
                     continue;
                 }
 
@@ -132,7 +134,8 @@ public class AutomationRules extends JsonCatalog {
 
         for (var module : ModuleManager.getModules(true, cntx)) {
             var automations = module.getAutomations();
-            if (automations.isEmpty()) continue;
+            if (automations.isEmpty())
+                continue;
 
             stringBuilder.append("\n").append(cntx.getString(module.getName())).append(":\n");
             if (!ModuleManager.getEnabledPrefOfModule(module, cntx).get()) {

@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -34,7 +34,8 @@ public abstract class AModuleConfig implements Fragment {
     }
 
     /**
-     * returns -1 if the module can be enabled, or the resource id of a string describing why it can't.
+     * returns -1 if the module can be enabled, or the resource id of a string
+     * describing why it can't.
      */
     public int cannotEnableErrorId() {
         return -1;
@@ -42,10 +43,14 @@ public abstract class AModuleConfig implements Fragment {
 
     /** Disables this module */
     public final void disable() {
-        if (activity != null) activity.disableModule(this);
+        if (activity != null)
+            activity.disableModule(this);
     }
 
-    /** Returns the config activity. Will be null when initialized with empty constructor */
+    /**
+     * Returns the config activity. Will be null when initialized with empty
+     * constructor
+     */
     public final Activity getActivity() {
         return activity;
     }

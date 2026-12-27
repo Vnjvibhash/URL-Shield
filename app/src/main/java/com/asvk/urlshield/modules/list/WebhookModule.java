@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -106,9 +106,7 @@ class WebhookDialog extends AModuleDialog {
             new AutomationRules.Automation<>(
                     "webhook",
                     R.string.mWebhook_send,
-                    WebhookDialog::sendToWebhook
-            )
-    );
+                    WebhookDialog::sendToWebhook));
 
     public WebhookDialog(MainDialog dialog) {
         super(dialog);
@@ -235,8 +233,7 @@ class WebhookConfig extends AModuleConfig {
                        }
                       }
                      ]
-                    }""")
-    );
+                    }"""));
 
     private final StringPref webhookUrl;
     private final StringPref webhookBody;
@@ -282,20 +279,21 @@ class WebhookConfig extends AModuleConfig {
 
         test.setEnabled(cannotEnableErrorId() == -1);
 
-        views.findViewById(R.id.webhook_templates).setOnClickListener(v ->
-                new AlertDialog.Builder(v.getContext())
-                        .setTitle(R.string.mWebhook_templates)
-                        .setItems(JavaUtils.mapEach(TEMPLATES, e -> e.first).toArray(new String[0]), (dialog, which) ->
-                                body.setText(TEMPLATES.get(which).second))
-                        .show());
+        views.findViewById(R.id.webhook_templates).setOnClickListener(v -> new AlertDialog.Builder(v.getContext())
+                .setTitle(R.string.mWebhook_templates)
+                .setItems(JavaUtils.mapEach(TEMPLATES, e -> e.first).toArray(new String[0]),
+                        (dialog, which) -> body.setText(TEMPLATES.get(which).second))
+                .show());
 
         test.setOnClickListener(v -> {
             test.setEnabled(false);
             new Thread(() -> {
-                var ok = WebhookDialog.send(webhookUrl.get(), webhookUrl.get(), getActivity().getPackageName(), webhookBody.get());
+                var ok = WebhookDialog.send(webhookUrl.get(), webhookUrl.get(), getActivity().getPackageName(),
+                        webhookBody.get());
                 getActivity().runOnUiThread(() -> {
                     test.setEnabled(true);
-                    Toast.makeText(v.getContext(), ok ? R.string.mWebhook_success : R.string.mWebhook_error, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(v.getContext(), ok ? R.string.mWebhook_success : R.string.mWebhook_error,
+                            Toast.LENGTH_SHORT).show();
                 });
             }).start();
         });

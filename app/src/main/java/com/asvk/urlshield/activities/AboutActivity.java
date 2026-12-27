@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -42,8 +42,8 @@ public class AboutActivity extends Activity {
     private static final List<Link> LINKS = List.of(
             new Link(R.string.link_changelog, "https://github.com/Vnjvibhash/URL-Shield/releases"),
             new Link(R.string.link_source, "https://github.com/Vnjvibhash/URL-Shield"),
-            new Link(R.string.link_privacy, "https://github.com/Vnjvibhash/URL-Shield/blob/main/docs/PRIVACY%20POLICY.md")
-    );
+            new Link(R.string.link_privacy,
+                    "https://github.com/Vnjvibhash/URL-Shield/blob/main/docs/PRIVACY%20POLICY.md"));
 
     private record Link(Function<Context, String> label, String link) {
         private Link(int labelResource, String link) {
@@ -76,12 +76,12 @@ public class AboutActivity extends Activity {
         this.<TextView>findViewById(R.id.txt_about).setText(
                 getString(R.string.txt_about,
                         getString(R.string.contributors),
-                        getString(R.string.all_translators)
-                )
-        );
+                        getString(R.string.all_translators)));
 
-        this.<TextView>findViewById(R.id.tm_clearurls).setText(getStringWithPlaceholder(this, R.string.mClear_tm, R.string.clearRules_url));
-        this.<TextView>findViewById(R.id.tm_hosts).setText(getStringWithPlaceholder(this, R.string.mHosts_tm, R.string.stevenBlack_url));
+        this.<TextView>findViewById(R.id.tm_clearurls)
+                .setText(getStringWithPlaceholder(this, R.string.mClear_tm, R.string.clearRules_url));
+        this.<TextView>findViewById(R.id.tm_hosts)
+                .setText(getStringWithPlaceholder(this, R.string.mHosts_tm, R.string.stevenBlack_url));
 
         ViewGroup v_links = findViewById(R.id.links);
         for (var link : LINKS) {

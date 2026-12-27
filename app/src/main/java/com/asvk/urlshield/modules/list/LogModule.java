@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -100,8 +100,10 @@ class LogDialog extends AModuleDialog {
 
     private void addLine(String line) {
         var text = log.get();
-        if (limit.get() > 0) text = JavaUtils.limitLines(text, '\n', limit.get() - 1);
-        if (!text.isEmpty()) text += "\n";
+        if (limit.get() > 0)
+            text = JavaUtils.limitLines(text, '\n', limit.get() - 1);
+        if (!text.isEmpty())
+            text += "\n";
         text += line.replace("\n", "%0A");
         log.set(text);
     }
@@ -135,9 +137,9 @@ class LogConfig extends AModuleConfig {
         textView.setText(
                 !log.get().isEmpty() ? log.get()
                         : editable ? ""
-                        : getActivity().getString(R.string.mLog_empty)
-        );
-        if (!editable) Linkify.addLinks(textView, Linkify.WEB_URLS);
+                                : getActivity().getString(R.string.mLog_empty));
+        if (!editable)
+            Linkify.addLinks(textView, Linkify.WEB_URLS);
 
         int pad = getActivity().getResources().getDimensionPixelSize(R.dimen.smallPadding);
         ScrollView scrollView = new ScrollView(getActivity());
@@ -152,9 +154,7 @@ class LogConfig extends AModuleConfig {
 
         if (editable) {
             builder = builder
-                    .setPositiveButton(R.string.save, (dialog, which) ->
-                            log.set(textView.getText().toString())
-                    )
+                    .setPositiveButton(R.string.save, (dialog, which) -> log.set(textView.getText().toString()))
                     .setNeutralButton(R.string.clear, null);
         }
 

@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -24,7 +24,8 @@ import org.json.JSONObject;
 
 /**
  * If a class implements this, it will be able to show a JSON editor.
- * IMPORTANT! The class must also have a constructor with a single Activity parameter.
+ * IMPORTANT! The class must also have a constructor with a single Activity
+ * parameter.
  */
 public interface JsonEditorInterface {
 
@@ -34,7 +35,9 @@ public interface JsonEditorInterface {
     /** Should return the built-in json */
     JSONObject getBuiltInJson();
 
-    /** Should save a json. Return null if all ok, a message string to display if not */
+    /**
+     * Should save a json. Return null if all ok, a message string to display if not
+     */
     String saveJson(JSONObject data);
 
     /** The description string to show in the editor */

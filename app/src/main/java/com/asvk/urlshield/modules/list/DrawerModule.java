@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -66,8 +66,8 @@ public class DrawerModule extends AModuleData {
 class DrawerDialog extends AModuleDialog {
 
     static final List<AutomationRules.Automation<DrawerDialog>> AUTOMATIONS = List.of(
-            new AutomationRules.Automation<>("drawer", R.string.auto_drawer, dialog -> dialog.setDrawerVisibility(true))
-    );
+            new AutomationRules.Automation<>("drawer", R.string.auto_drawer,
+                    dialog -> dialog.setDrawerVisibility(true)));
 
     private ImageView buttonL;
     private ImageView buttonR;

@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -97,7 +97,8 @@ class UnshortenConfig extends AModuleConfig {
 
     @Override
     public void onInitialize(View views) {
-        views.<TextView>findViewById(R.id.label).setText(getStringWithPlaceholder(getActivity(), R.string.mUnshort_desc, R.string.unshorten_url));
+        views.<TextView>findViewById(R.id.label)
+                .setText(getStringWithPlaceholder(getActivity(), R.string.mUnshort_desc, R.string.unshorten_url));
         token.attachToEditText(views.findViewById(R.id.token));
     }
 }
@@ -105,9 +106,8 @@ class UnshortenConfig extends AModuleConfig {
 class UnshortenDialog extends AModuleDialog {
 
     static final List<AutomationRules.Automation<UnshortenDialog>> AUTOMATIONS = List.of(
-            new AutomationRules.Automation<>("unshort", R.string.auto_unshort, dialog ->
-                    dialog.unshort(dialog.getUrlData().disableUpdates))
-    );
+            new AutomationRules.Automation<>("unshort", R.string.auto_unshort,
+                    dialog -> dialog.unshort(dialog.getUrlData().disableUpdates)));
 
     private Button unshort;
     private TextView info;
@@ -178,7 +178,8 @@ class UnshortenDialog extends AModuleDialog {
                 getActivity().runOnUiThread(() -> {
                     info.setText(getActivity().getString(R.string.mUnshort_notFound));
                     if (result.remainingCalls() <= result.usageLimit() / 2)
-                        info.append(" (" + getActivity().getString(R.string.mUnshort_pending, result.remainingCalls(), result.usageLimit()) + ")");
+                        info.append(" (" + getActivity().getString(R.string.mUnshort_pending, result.remainingCalls(),
+                                result.usageLimit()) + ")");
                     AndroidUtils.clearRoundedColor(info);
                 });
             } else {
@@ -186,11 +187,13 @@ class UnshortenDialog extends AModuleDialog {
                     if (!disableUpdates) {
                         unshortTo(result.finalUrl());
                     } else {
-                        info.setText(AndroidUtils.underlineUrl(getActivity().getString(R.string.mUnshort_to, MARKER), result.finalUrl(), this::unshortTo));
+                        info.setText(AndroidUtils.underlineUrl(getActivity().getString(R.string.mUnshort_to, MARKER),
+                                result.finalUrl(), this::unshortTo));
                     }
 
                     if (result.remainingCalls() <= result.usageLimit() / 2)
-                        info.append(" (" + getActivity().getString(R.string.mUnshort_pending, result.remainingCalls(), result.usageLimit()) + ")");
+                        info.append(" (" + getActivity().getString(R.string.mUnshort_pending, result.remainingCalls(),
+                                result.usageLimit()) + ")");
 
                     unshort.setEnabled(true);
                 });

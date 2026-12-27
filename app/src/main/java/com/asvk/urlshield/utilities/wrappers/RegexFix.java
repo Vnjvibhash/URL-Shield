@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -25,7 +25,8 @@ import com.asvk.urlshield.utilities.generics.GenericPref.BoolPref;
 import java.util.regex.Matcher;
 
 /**
- * On Android 10 and under, optional groups may yield a "null" in the replacement output instead of an empty string.
+ * On Android 10 and under, optional groups may yield a "null" in the
+ * replacement output instead of an empty string.
  * Therefore, we copy the fixed implementation from Android 13 when needed.
  */
 public class RegexFix {
@@ -69,7 +70,8 @@ public class RegexFix {
         return text;
     }
 
-    private static int appendReplacement(String text, Matcher matcher, StringBuffer sb, String replacement, int appendPos) {
+    private static int appendReplacement(String text, Matcher matcher, StringBuffer sb, String replacement,
+            int appendPos) {
         sb.append(text.substring(appendPos, matcher.start()));
         appendEvaluated(matcher, sb, replacement);
         return matcher.end();

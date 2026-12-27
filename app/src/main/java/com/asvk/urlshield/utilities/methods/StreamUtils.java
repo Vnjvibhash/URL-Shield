@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -33,27 +33,37 @@ import java.util.Locale;
 /** Generic utilities related to streams (urls, strings, bytes...) */
 public interface StreamUtils {
 
-    /** Reads an input stream and returns its content as a string. The stream is closed afterwards. */
+    /**
+     * Reads an input stream and returns its content as a string. The stream is
+     * closed afterwards.
+     */
     static String inputStream2String(InputStream is) throws IOException {
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(is, UTF_8))) {
             StringBuilder sb = new StringBuilder();
             String line;
             while ((line = reader.readLine()) != null) {
-                if (sb.length() != 0) sb.append("\n");
+                if (sb.length() != 0)
+                    sb.append("\n");
                 sb.append(line);
             }
             return sb.toString();
         }
     }
 
-    /** Reads an input stream and transfers its content to a file. The stream is NOT closed. */
+    /**
+     * Reads an input stream and transfers its content to a file. The stream is NOT
+     * closed.
+     */
     static void inputStream2File(InputStream in, File file) throws IOException {
         try (var out = new FileOutputStream(file)) {
             inputStream2OutputStream(in, out);
         }
     }
 
-    /** Reads an input stream and transfers its content to an output stream. The streams are NOT closed. */
+    /**
+     * Reads an input stream and transfers its content to an output stream. The
+     * streams are NOT closed.
+     */
     static void inputStream2OutputStream(InputStream in, OutputStream out) throws IOException {
         var buffer = new byte[10240];
         int read;
@@ -79,7 +89,8 @@ public interface StreamUtils {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(string.getBytes(UTF_8));
             StringBuilder hex = new StringBuilder(digest.length * 2);
-            for (byte b : digest) hex.append(String.format(Locale.ROOT, "%02x", b & 0xFF));
+            for (byte b : digest)
+                hex.append(String.format(Locale.ROOT, "%02x", b & 0xFF));
             return hex.toString();
         } catch (NoSuchAlgorithmException e) {
             AndroidUtils.assertError("this should never happen, all Androids must support sha-256", e);

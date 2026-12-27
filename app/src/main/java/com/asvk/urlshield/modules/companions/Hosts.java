@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2026-12-27
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -58,15 +58,15 @@ public class Hosts {
                 .setTitle(R.string.mHosts_buildTitle)
                 .setMessage(R.string.mHosts_buildDesc)
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(android.R.string.ok, (dialog, which) ->
-                        ProgressDialog.run(cntx, R.string.mHosts_buildProgress, progress -> {
+                .setPositiveButton(android.R.string.ok,
+                        (dialog, which) -> ProgressDialog.run(cntx, R.string.mHosts_buildProgress, progress -> {
                             progress.setMessage(cntx.getString(R.string.mHosts_buildInit));
                             _build(progress, onFinished);
-                        })
-                );
+                        }));
 
-        if (showEditor) builder
-                .setNeutralButton(R.string.json_editor, (dialog, which) -> data.showEditor());
+        if (showEditor)
+            builder
+                    .setNeutralButton(R.string.json_editor, (dialog, which) -> data.showEditor());
 
         builder.show();
     }
@@ -92,7 +92,8 @@ public class Hosts {
         for (var label : JavaUtils.toList(catalog.keys())) {
             try {
                 var entry = catalog.getJSONObject(label);
-                if (!entry.optBoolean("enabled", true)) continue;
+                if (!entry.optBoolean("enabled", true))
+                    continue;
                 var color = entry.optString("color", "-");
                 var replace = entry.optBoolean("replace", true);
                 if (entry.has("file")) {
@@ -104,7 +105,8 @@ public class Hosts {
                         for (int i = 1; i < parts.length; i++) {
                             add(parts[i], Pair.create(label, color), replace);
                         }
-                        if (parts.length == 1) add(parts[0], Pair.create(label, color), replace);
+                        if (parts.length == 1)
+                            add(parts[0], Pair.create(label, color), replace);
                     });
                 }
                 if (entry.has("hosts")) {
@@ -142,7 +144,8 @@ public class Hosts {
         Log.d("HOSTS", "Built: " + size() + " entries");
         progress.dismiss();
         cntx.runOnUiThread(() -> {
-            if (onFinished != null) onFinished.run();
+            if (onFinished != null)
+                onFinished.run();
         });
     }
 
@@ -152,8 +155,10 @@ public class Hosts {
 
     public Pair<String, String> contains(String host) {
         var contains = containsExact(host);
-        if (contains != null) return contains;
-        if (!host.contains(".")) return null;
+        if (contains != null)
+            return contains;
+        if (!host.contains("."))
+            return null;
         return contains(host.split("\\.", 2)[1]);
     }
 
@@ -162,7 +167,8 @@ public class Hosts {
             var values = new HashMap<String, Pair<String, String>>();
             new InternalFile(PREFIX + key, cntx).stream(line -> {
                 var elements = line.split(String.valueOf(SEPARATOR), 3);
-                if (elements.length == 3) values.put(elements[0], Pair.create(elements[1], elements[2]));
+                if (elements.length == 3)
+                    values.put(elements[0], Pair.create(elements[1], elements[2]));
             });
             return values;
         }).get(host);
@@ -171,7 +177,8 @@ public class Hosts {
     private ArrayList<String> getFileNames() {
         var files = new ArrayList<String>();
         for (var fileName : cntx.fileList()) {
-            if (fileName.startsWith(PREFIX)) files.add(fileName);
+            if (fileName.startsWith(PREFIX))
+                files.add(fileName);
         }
         return files;
     }
@@ -186,10 +193,12 @@ public class Hosts {
 
     private void add(String host, Pair<String, String> data, boolean replace) {
         var bucket = getBucket(host, k -> new HashMap<>());
-        if (replace || !bucket.containsKey(host)) bucket.put(host, data);
+        if (replace || !bucket.containsKey(host))
+            bucket.put(host, data);
     }
 
-    private HashMap<String, Pair<String, String>> getBucket(String value, Function<Integer, HashMap<String, Pair<String, String>>> compute) {
+    private HashMap<String, Pair<String, String>> getBucket(String value,
+            Function<Integer, HashMap<String, Pair<String, String>>> compute) {
         var hash = Math.floorMod(value.hashCode(), FILES);
         var bucket = buckets.get(hash);
         if (bucket == null) {

@@ -1,7 +1,7 @@
 /*
  *
  *   Created by VnjVibhash on 2/21/24, 10:32 AM
- *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.in/
+ *   Copyright Ⓒ 2024. All rights reserved Ⓒ 2024 http://vivekajee.com/
  *   Last modified: 2/29/24, 1:59 PM
  *
  *   Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
@@ -20,11 +20,13 @@ import android.view.View;
 import android.view.ViewGroup;
 
 /**
- * Why the default {@link android.view.LayoutInflater#inflate(int, ViewGroup)} returns the root supplied will always be a mystery, this fixes it.
+ * Why the default {@link android.view.LayoutInflater#inflate(int, ViewGroup)}
+ * returns the root supplied will always be a mystery, this fixes it.
  */
 public interface Inflater {
     /**
-     * like {@link android.view.LayoutInflater#inflate(int, ViewGroup)}, but returns the inflated view (not the root view)
+     * like {@link android.view.LayoutInflater#inflate(int, ViewGroup)}, but returns
+     * the inflated view (not the root view)
      * Note: root must not be null (otherwise just use the original)
      */
     @SuppressWarnings("unchecked")
