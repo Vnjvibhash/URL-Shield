@@ -37,6 +37,44 @@ jobs:
           gh-code-scanning-compat: true
           max-allowed-issues: 2147483647
 
+      - name: Normalize SARIF categories and URIs
+        run: |
+          python3 - <<'EOF'
+          import json, os, re
+
+          path = "results.sarif"
+          if not os.path.exists(path):
+              raise SystemExit(0)
+
+          with open(path, "r", encoding="utf-8") as f:
+              data = json.load(f)
+
+          def fix_uris(obj):
+              if isinstance(obj, dict):
+                  if "artifactLocation" in obj and isinstance(obj["artifactLocation"], dict):
+                      uri = obj["artifactLocation"].get("uri")
+                      if isinstance(uri, str) and " " in uri:
+                          obj["artifactLocation"]["uri"] = uri.replace(" ", "%20")
+                  if "location" in obj and isinstance(obj["location"], dict):
+                      uri = obj["location"].get("uri")
+                      if isinstance(uri, str) and " " in uri:
+                          obj["location"]["uri"] = uri.replace(" ", "%20")
+                  for v in obj.values():
+                      fix_uris(v)
+              elif isinstance(obj, list):
+                  for item in obj:
+                      fix_uris(item)
+
+          for idx, run in enumerate(data.get("runs", [])):
+              tool_name = run.get("tool", {}).get("driver", {}).get("name", "codacy")
+              slug = re.sub(r"[^a-zA-Z0-9._-]+", "-", tool_name).strip("-").lower() or "tool"
+              run.setdefault("automationDetails", {})["id"] = f"codacy/{slug}-{idx}/"
+              fix_uris(run)
+
+          with open(path, "w", encoding="utf-8") as f:
+              json.dump(data, f)
+          EOF
+
       - name: Upload SARIF results file
         uses: github/codeql-action/upload-sarif@v4
         with:

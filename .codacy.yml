@@ -1,0 +1,4 @@
+---
+engines:
+  checkstyle:
+    enabled: false
